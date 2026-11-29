@@ -576,7 +576,7 @@ const Browse = {
     const badge = this.have(e) ? '<em class="badge have">In library</em>' : (e._sourceName ? `<em class="badge">${esc(e._sourceName)}</em>` : '');
     const by = (e.authors || []).join(', ') || e.note || '';
     return `<button class="li gbook" data-book="${idx}" aria-label="${esc(e.title + (by ? ', ' + by : ''))}">
-        <span class="cover${e.cover ? '' : ' noimg'}" style="--c1:hsl(${this.tint(e.title)} 38% 42%);--c2:hsl(${this.tint(e.title)} 45% 24%)">
+        <span class="cover${e.cover ? '' : ' noimg'}${badge ? ' badged' : ''}" style="--c1:hsl(${this.tint(e.title)} 38% 42%);--c2:hsl(${this.tint(e.title)} 45% 24%)">
           <span class="gen"><span class="gt">${esc(e.title.slice(0, 90))}</span><span class="ga">${esc(by.slice(0, 60))}</span></span>
           ${e.cover ? `<img loading="lazy" src="${esc(e.cover)}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}
           <span class="cap"><b>${esc(e.title)}</b></span>${badge}</span></button>`;

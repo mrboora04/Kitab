@@ -809,3 +809,6 @@ body .sheet.bookpage { border-radius: 0; box-shadow: none; }
 /* A scanned book read online, in the Scroll layout: pages one under the other */
 .scan-online.scroll { display: block; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 4px 0 40vh; }
 .scan-online.scroll .so-page { margin: 0 auto 8px; }
+
+/* a printed-looking cover with a label on it: the title starts under the label */
+.li.gbook .cover.badged .gen { padding-top: 34px; }

@@ -408,13 +408,16 @@ const Sources = {
     try { body = JSON.parse(r.body); } catch (e) { throw new Error('The site did not answer with data Kitab can read'); }
     const map = req.m.map || {};
     const items = this.pick(body, req.m.list) || [];
-    const entries = (Array.isArray(items) ? items : []).slice(0, 60).map((it) => this.jsonEntry(def, map, it)).filter((e) => e.title);
+    // "skip": {"title": "/"} leaves out results whose title contains "/" (e.g. one chapter of a book on Wikisource)
+    const skip = req.m.skip && typeof req.m.skip === 'object' ? Object.entries(req.m.skip).filter(([k, v]) => typeof v === 'string' && v).slice(0, 4) : [];
+    const entries = (Array.isArray(items) ? items : []).slice(0, 60).map((it) => this.jsonEntry(def, map, it))
+      .filter((e) => e.title && !skip.some(([k, v]) => String(Array.isArray(e[k]) ? e[k].join(' ') : e[k] || '').includes(v)));
     let nextAddr = null;
     const nextUrl = req.m.next ? this.pick(body, req.m.next) : '';
     if (nextUrl && this.hostOk(def, String(nextUrl))) nextAddr = this.nextAddress(def, req, entries.length, String(nextUrl));
     else if (req.m.pager) {
       const total = Number(this.pick(body, req.m.pager.total)) || 0, per = Number(req.m.pager.per) || entries.length;
-      if (req.page * per < total) nextAddr = this.nextAddress(def, req, entries.length);
+      if (req.page * per < total) nextAddr = this.nextAddress(def, req, Array.isArray(items) ? items.length : entries.length);   // a page whose results were all skipped still has a next one
     }
     return { title: def.name, entries, next: nextAddr, search: { href: '', type: '' } };
   },
