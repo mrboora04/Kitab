@@ -776,7 +776,8 @@ const Browse = {
     this.stack.push(view);
     this.renderFeed();
     const seen = new Map();
-    let done = 0, got = 0, failed = 0, timer = null;
+    let done = 0, got = 0, timer = null;
+    const failed = [];
     const box = $('#feedStatus');
     const progress = () => {
       if (this.stack[this.stack.length - 1] !== view) return;
@@ -792,14 +793,14 @@ const Browse = {
         view.feed.entries.sort((x, y) => (y._score - x._score) || (x._order - y._order));
         this.drawEntries(view, view.feed.entries, false);
         $('#feedList').parentElement.scrollTop = keep;
-        if (done >= sources.length && !view.feed.entries.length) $('#feedList').innerHTML = `<p class="none">No books found for “${esc(q)}”${this.lang ? ' in ' + langName + '. Try All, or add the Free Scanned Books source' : ''}.</p>`;
+        if (done >= sources.length && !view.feed.entries.length) $('#feedList').innerHTML = `<p class="none">No free books found for “${esc(q)}”${this.lang ? ' in ' + langName + '. Try All, or add the Free Scanned Books source' : ''}.${this.lang ? '' : ' Newer books are usually still under copyright, so free libraries do not have them yet.'}</p>`;
       }, 120);
     };
     if (!sources.length) { this.status('done'); $('#feedList').innerHTML = `<p class="none">None of your sources has ${esc(langName)} books yet. Add “Free Scanned Books” under Add sources.</p>`; return; }
     progress();
     await Promise.all(sources.map((src) => this.searchCatalog(src, q).then((r) => {
       done++;
-      if (r.error) failed++;
+      if (r.error) failed.push(src.name);
       for (const e of r.entries) {
         if (!e || e.nav || view.feed.entries.length >= 150) continue;      // a folder needs its own catalog to open
         const entry = Object.assign({}, e, { _sourceName: src.name, _src: src, _score: this.matchScore(e, q), _order: got++ });
@@ -815,7 +816,7 @@ const Browse = {
       progress();
       redraw();
     })));
-    if (this.stack[this.stack.length - 1] === view && failed && view.feed.entries.length) App.toast(`${failed} catalog${failed === 1 ? '' : 's'} could not be reached`, 3500);
+    if (this.stack[this.stack.length - 1] === view && failed.length && view.feed.entries.length) App.toast(`${failed.length > 2 ? failed.length + ' libraries' : failed.join(' and ')} did not answer this time`, 3500);
   },
 
   async search(q) {

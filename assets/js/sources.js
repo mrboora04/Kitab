@@ -285,6 +285,14 @@ const Sources = {
     return { title: def.name, entries, tabs: entries.map((e) => ({ label: e.title, url: e.nav })), next: null, search: { href: '', type: '' } };
   },
 
+  /** Are all the words searched for (but little ones like "the", "of") in this title? */
+  titleHas(title, q) {
+    const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const words = fold(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !['the', 'and', 'les', 'des', 'der', 'die', 'das', 'und', 'del', 'los', 'las', 'une', 'dei', 'della'].includes(w));
+    const t = ' ' + fold(title).replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+    return words.every((w) => [' ', 's ', 'es '].some((end) => t.includes(' ' + w + end)));   // whole words ("bells" too, not "Bellamy")
+  },
+
   /** The source's own way of asking for one language ('' for all, or when it cannot). */
   langParam(def, code) {
     const lf = def.langFilter;
@@ -411,7 +419,10 @@ const Sources = {
     // "skip": {"title": "/"} leaves out results whose title contains "/" (e.g. one chapter of a book on Wikisource)
     const skip = req.m.skip && typeof req.m.skip === 'object' ? Object.entries(req.m.skip).filter(([k, v]) => typeof v === 'string' && v).slice(0, 4) : [];
     const entries = (Array.isArray(items) ? items : []).slice(0, 60).map((it) => this.jsonEntry(def, map, it))
-      .filter((e) => e.title && !skip.some(([k, v]) => String(Array.isArray(e[k]) ? e[k].join(' ') : e[k] || '').includes(v)));
+      .filter((e) => e.title && !skip.some(([k, v]) => String(Array.isArray(e[k]) ? e[k].join(' ') : e[k] || '').includes(v)))
+      // "match": "title": a search result counts only when the words searched for are in its title (Wikisource
+      // searches the whole text, so "The Bell Jar" found recipes for bell peppers)
+      .filter((e) => req.op !== 'search' || req.m.match !== 'title' || this.titleHas(e.title, req.q));
     let nextAddr = null;
     const nextUrl = req.m.next ? this.pick(body, req.m.next) : '';
     if (nextUrl && this.hostOk(def, String(nextUrl))) nextAddr = this.nextAddress(def, req, entries.length, String(nextUrl));
