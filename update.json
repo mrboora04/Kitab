@@ -1,7 +1,7 @@
 {
-  "versionCode": 47,
-  "versionName": "1.36",
-  "notes": "Search results without stray chapters; titles clear of labels",
+  "versionCode": 48,
+  "versionName": "1.37",
+  "notes": "Search results that match the title; clearer search messages",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "df4e9b9040df86c76b9e8e100dbd0054b0cc7471d31cb546bd84ffb4554ed0d6"
+  "sha256": "6afc2828905fa4cd1374b8d2d3e10f8ac85c6fe2618dedef666056c17339b2b8"
 }
