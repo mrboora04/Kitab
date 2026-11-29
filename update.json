@@ -1,7 +1,7 @@
 {
-  "versionCode": 50,
-  "versionName": "1.39",
-  "notes": "Choose your languages once",
+  "versionCode": 51,
+  "versionName": "1.40",
+  "notes": "Catalogs list only books Kitab can read; a dead end offers a search",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "8aa859598504f192074370af58e86dac902f7380aa56c05d6d25ba4e15e53bc8"
+  "sha256": "017afeeb06d7825d750cd2aca91ed2e485d89f27ea278b06e6818c6b49d64422"
 }
