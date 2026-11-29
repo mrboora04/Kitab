@@ -125,11 +125,13 @@ const Opds = (() => {
         entry.summary = '';
       }
     };
+    // a book offered only in forms Kitab cannot read (Kindle .mobi, a link to a web page): not listed
+    if (!entry.formats.length && ls.some(isAcq)) { entry.unreadable = true; splitShort(); return entry; }
     if (!entry.formats.length) {
       const detail = ls.find((l) => /application\/atom\+xml/.test(l.type) && /entry/.test(l.type))
         || ls.find((l) => l.rel === 'alternate' && /atom|opds/.test(l.type));
       const nav = ls.find((l) => l.rel === 'subsection' || l.rel === 'http://opds-spec.org/sort/new' || l.rel === 'http://opds-spec.org/sort/popular'
-        || l.rel === 'http://opds-spec.org/featured' || (/atom\+xml/.test(l.type) && /kind=(navigation|acquisition)/.test(l.type)) || l.rel === 'start');
+        || l.rel === 'http://opds-spec.org/featured' || (l.rel !== 'related' && /atom\+xml/.test(l.type) && /kind=(navigation|acquisition)/.test(l.type)) || l.rel === 'start');   // "related" lists (a book's subjects) do not make it a folder
       // A listing without download links is a book only when it points at a single-book page
       // (Gutenberg lists books as plain "subsection" links); anything else is a folder.
       // An "alternate" link counts as a book page only for an entry with an author; a section has none.
@@ -156,7 +158,7 @@ const Opds = (() => {
     const ls = links(root, base);
     const next = ls.find((l) => l.rel === 'next');
     const search = ls.find((l) => l.rel === 'search');
-    const entries = Array.from(root.children).filter((c) => c.localName === 'entry').map((e) => parseEntry(e, base));
+    const entries = Array.from(root.children).filter((c) => c.localName === 'entry').map((e) => parseEntry(e, base)).filter((x) => !x.unreadable);
     return { title: text(root, 'title'), entries, next: next && next.href, search: search && { href: search.href, type: search.type } };
   }
 

@@ -491,11 +491,11 @@ const Browse = {
     }
     this.status('loading');
     try {
-      const feed = await this.loadFeed(url, src);
+      const feed = await this.fillUp(await this.loadFeed(url, src), src);
       const view = { source: src, url, feed, title: title || feed.title, scroll: 0 };
       const tabs = this.stack.length ? null : this.tabsOf(feed);
       if (tabs) {          // like a manga reader: the source's lists along the top, the first list's books straight away
-        const first = await this.loadFeed(tabs[0].url, src);
+        const first = await this.fillUp(await this.loadFeed(tabs[0].url, src), src);
         if (!first.search || !first.search.href) first.search = feed.search;
         Object.assign(view, { url: tabs[0].url, feed: first, title: title || src.name, tabs, tab: 0 });
       }
@@ -511,6 +511,18 @@ const Browse = {
       }
       this.status('error', e.message, () => this.open(src, url, title));
     }
+  },
+
+  /** A page of books that came out nearly empty (a catalog whose books are mostly in forms Kitab cannot read):
+   *  the next pages are fetched straight away, up to three, so the screen is not two books and "Load more". */
+  async fillUp(feed, src) {
+    for (let n = 0; n < 3 && feed.next && (feed.entries || []).length < 8 && !(feed.entries || []).some((e) => e.nav); n++) {
+      const more = await this.loadFeed(feed.next, src).catch(() => null);
+      if (!more) break;
+      feed.entries = (feed.entries || []).concat(more.entries || []);
+      feed.next = more.next || null;
+    }
+    return feed;
   },
 
   /** The lists a source opens on: a recipe's own lists, or a catalog whose first page is only a few sections. */
@@ -740,7 +752,7 @@ const Browse = {
     btn.textContent = 'Loading…';
     btn.disabled = true;
     try {
-      const next = await this.loadFeed(view.feed.next, view.source);
+      const next = await this.fillUp(await this.loadFeed(view.feed.next, view.source), view.source);
       if (this.stack[this.stack.length - 1] !== view) return;   // you went elsewhere meanwhile
       view.feed.next = next.next;
       view.feed.entries = view.feed.entries.concat(next.entries);
@@ -931,7 +943,8 @@ const Browse = {
           : e.formats.length
             // Read now: the quickest file (listed first) is downloaded into the library and opens when it arrives
             ? `<button class="btn primary wide" id="readFirst">Read now</button>` + e.formats.slice(0, 3).map((f, i) => `<button class="btn wide" data-dl="${i}">Download ${name(f)}${size(f)}</button>`).join('')
-            : `<p class="muted">${e._loading ? 'Loading details…' : esc(e._error || 'No EPUB or PDF download is offered for this book.')}</p>`;
+            : `<p class="muted">${e._loading ? 'Loading details…' : esc(e._error || 'No EPUB or PDF download is offered for this book.')}</p>`
+              + (e._loading ? '' : '<button class="btn primary wide" id="findElsewhere">Find it in other libraries</button>');   // a dead end becomes a search
     const src = e._src || (this.stack[this.stack.length - 1] || {}).source || {};
     const facts = [src.name, e.note && !/·/.test(e.note) ? '' : e.note].filter(Boolean).join(' · ');
     const tags = e.tags || [];
@@ -962,6 +975,8 @@ const Browse = {
     if (rf) rf.onclick = () => this.download(e, e.formats[0], true);
     const ro = $('#readOnline');
     if (ro) ro.onclick = () => { this.closeSheet(); App.openOnline(e); };
+    const fe = $('#findElsewhere');
+    if (fe) fe.onclick = () => { this.closeSheet(); if (App.tab !== 'browse') App.showTab('browse'); this.globalSearch(e.title.replace(/\s*[(:;].*$/, '').trim() || e.title); };
     const rn = $('#readNow');
     if (rn) rn.onclick = () => { const f = this.saved[e.id || e.title]; this.closeSheet(); App.openBook(f); };
   },
