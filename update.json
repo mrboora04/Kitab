@@ -1,7 +1,7 @@
 {
-  "versionCode": 46,
-  "versionName": "1.35",
-  "notes": "Scanned books read online follow the Scroll layout",
+  "versionCode": 47,
+  "versionName": "1.36",
+  "notes": "Search results without stray chapters; titles clear of labels",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "3f0bf6487149b52d5e99611e01d61c46802dd99f650c6ba78f5c378d537d1af6"
+  "sha256": "df4e9b9040df86c76b9e8e100dbd0054b0cc7471d31cb546bd84ffb4554ed0d6"
 }
