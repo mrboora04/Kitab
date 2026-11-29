@@ -820,3 +820,11 @@ body .sheet.bookpage { border-radius: 0; box-shadow: none; }
 #feedList.grouped .sgroup.hidden { display: none; }
 #feedList.grouped .sgroup { margin-bottom: 18px; }
 #feedList.grouped .see-all.retry { color: var(--accent); }
+
+/* Languages: chosen once; a quiet line on Browse says which */
+.langpick { display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0 0 12px; color: var(--muted); font: 500 14px/1.3 system-ui, sans-serif; text-align: left; }
+.langpick .chev { color: var(--accent); }
+.langpick-row { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+.langpick-row .langpick-now { margin-left: auto; margin-right: 6px; }
+.langlist { max-height: 52vh; overflow-y: auto; margin: 0 -4px; }
+.langlist .set-row { display: flex; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); }

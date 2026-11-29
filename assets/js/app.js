@@ -318,7 +318,7 @@ const App = {
   },
 
   /** In-app dialog. Resolves to true / the typed text / null when cancelled. */
-  dialog({ title, message, input, ok, danger, login, type }) {
+  dialog({ title, message, input, ok, danger, login, type, extra, cancel }) {
     return new Promise((resolve) => {
       const d = $('#dialog');
       $('#dlgTitle').textContent = title || '';
@@ -330,6 +330,9 @@ const App = {
       field.placeholder = login ? 'Email or username' : '';
       pass.classList.toggle('hidden', !login);
       pass.value = '';
+      $('#dlgExtra').innerHTML = '';
+      if (extra) $('#dlgExtra').appendChild(extra);
+      $('#dlgCancel').classList.toggle('hidden', cancel === false);
       const okBtn = $('#dlgOk');
       okBtn.textContent = ok || 'OK';
       okBtn.classList.toggle('danger', !!danger);

@@ -10,7 +10,10 @@ const Browse = {
   queue: [],
   busyLoads: 0,
   io: null,
-  lang: store.get('er.lang', ''),      // global search language ('' = all)
+  // the languages chosen once (More → Languages): Browse and search show books in them; none = every language.
+  // The first is the main one: the shelves are in it, and each other language gets its own shelf.
+  langs: (() => { const l = store.get('er.langs', null); if (Array.isArray(l)) return l; const old = store.get('er.lang', ''); return old ? [old] : []; })(),
+  get lang() { return this.langs[0] || ''; },
   LANGS: [['', 'All'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['ru', 'Russian'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['la', 'Latin']],
   tab: 'home',          // home or ext (Add sources)
   // shelves on the Browse home when the source list has none of its own (kitab-sources/shelves.json overrides these)
@@ -21,7 +24,7 @@ const Browse = {
     $('#goExt').onclick = () => this.go('ext');
     $$('#pane-browse [data-go]').forEach((b) => { b.onclick = () => this.go(b.dataset.go); });
     ExtUI.init();
-    this.drawLangs();
+    this.drawLangPick();
     $('#addSource').onclick = () => this.addSource();
     const gs = $('#globalSearch');
     if (gs) gs.onsubmit = (e) => { e.preventDefault(); this.globalSearch($('#globalQuery').value.trim()); };
@@ -66,23 +69,43 @@ const Browse = {
     });
   },
 
-  /** The language chips under the search boxes. Choosing one re-runs a global search that is on screen. */
-  drawLangs() {
-    const html = this.LANGS.map(([c, n]) => `<button class="chip${c === this.lang ? ' on' : ''}" data-lang="${c}">${n}</button>`).join('');
-    $$('.langbar').forEach((bar) => {
-      bar.innerHTML = html;
-      bar.querySelectorAll('[data-lang]').forEach((b) => {
-        b.onclick = () => {
-          this.lang = b.dataset.lang;
-          store.set('er.lang', this.lang);
-          if (!this.stack.length && this.tab === 'home') this.drawShelves();
-          this.drawLangs();
-          const view = this.stack[this.stack.length - 1];
-          if (view && view.source.id === 'all' && view.q) this.globalSearch(view.q);
-        };
-      });
-    });
+  langName(c) { return (this.LANGS.find(([k]) => k === c) || [])[1] || c; },
+  langsText() { return this.langs.length ? this.langs.map((c) => this.langName(c)).join(', ') : 'All languages'; },
+
+  /** "Books in English, Hindi ›" on Browse, and the Languages row in More. */
+  drawLangPick() {
+    $$('.langpick').forEach((b) => { b.innerHTML = `<span>🌐</span> Books in ${esc(this.langsText())} <span class="chev">›</span>`; b.onclick = () => this.pickLangs(); });
+    $$('.langpick-now').forEach((x) => { x.textContent = this.langsText(); });
+    $$('.langpick-row').forEach((b) => { b.onclick = () => this.pickLangs(); });
   },
+
+  /** Choose the languages once: switches, the first one turned on is the main language. */
+  async pickLangs() {
+    let chosen = this.langs.slice();
+    const box = document.createElement('div');
+    box.className = 'langlist';
+    const draw = () => {
+      box.innerHTML = this.LANGS.filter(([c]) => c).map(([c, n]) => `<label class="set-row"><span>${esc(n)}${chosen[0] === c && chosen.length > 1 ? ' <small class="muted">· main</small>' : ''}</span><input type="checkbox" class="switch" data-l="${c}"${chosen.includes(c) ? ' checked' : ''}></label>`).join('');
+      box.querySelectorAll('[data-l]').forEach((x) => { x.onchange = () => { chosen = x.checked ? chosen.concat(x.dataset.l) : chosen.filter((c) => c !== x.dataset.l); draw(); }; });
+    };
+    draw();
+    const ok = await App.dialog({ title: 'Languages', message: 'Show books in these languages. None turned on: every language.', extra: box, ok: 'Done' });
+    if (!ok) return;
+    this.setLangs(chosen);
+  },
+
+  setLangs(list) {
+    this.langs = list.filter((c, i) => c && list.indexOf(c) === i && this.LANGS.some(([k]) => k === c));
+    store.set('er.langs', this.langs);
+    this.drawLangPick();
+    if (this._shelvesBox) this._shelvesBox._key = '';
+    if (!this.stack.length && this.tab === 'home') this.drawShelves();
+    const view = this.stack[this.stack.length - 1];
+    if (view && view.source.id === 'all' && view.q) this.globalSearch(view.q);
+  },
+
+  /** Does a catalog have books in any of the languages chosen? */
+  speaksAny(src) { return !this.langs.length || this.langs.some((l) => this.speaks(src, l)); },
 
   /** Whether a catalog can answer in the chosen language: it filters by language itself, or it is in that language. */
   speaks(src, lang) {
@@ -106,11 +129,12 @@ const Browse = {
     for (const r of Sources.repos) { const ix = Sources.indexes[r.url]; if (ix && ix.shelves && ix.shelves.length) { list = ix.shelves; break; } }
     const out = [];
     for (const sh of list) {
-      if (sh.byLang) {                      // the shelf for the language chosen under the search box, first
-        const pick = this.lang && sh.byLang[this.lang];
-        if (!pick) continue;
-        const name = (this.LANGS.find(([c]) => c === this.lang) || [])[1] || this.lang;
-        out.unshift(Object.assign({ id: sh.id + '-' + this.lang, title: String(sh.title || '').replace('{language}', name) }, pick));
+      if (sh.byLang) {                      // a shelf for each other language chosen (or for the only one), first
+        const extra = this.langs.length > 1 ? this.langs.slice(1) : this.langs;
+        extra.slice().reverse().forEach((c) => {
+          const pick = sh.byLang[c];
+          if (pick) out.unshift(Object.assign({ id: sh.id + '-' + c, title: String(sh.title || '').replace('{language}', this.langName(c)), lang: c }, pick));
+        });
       } else if (sh.mix || (sh.source && sh.list)) out.push(sh);
     }
     // a shelf mixes lists from several sources; a source that is down today drops out of it
@@ -123,7 +147,7 @@ const Browse = {
     if (!box) return;
     this._shelvesBox = box;
     const list = this.shelfList();
-    const key = list.map((sh) => sh.id).join('|') + '#' + this.lang;
+    const key = list.map((sh) => sh.id).join('|') + '#' + this.langs.join(',');
     if (box._key === key) return;                 // the same shelves are already on screen
     box._key = key;
     if (this._shelfIo) this._shelfIo.disconnect();
@@ -216,11 +240,10 @@ const Browse = {
   },
 
   /** Can this list be on a shelf now (its source is there and has the language chosen)? Asks no library. */
-  async partFits(p) {
+  async partFits(p, lang = this.lang) {
     const def = await Sources.previewDef(p.source).catch(() => null);
     if (!def) return null;
     const src = Sources.asCatalog(def);
-    const lang = this.lang;
     if (lang && !this.speaks(src, lang)) return null;          // a source without that language leaves the shelf
     const b = (def.browse || []).find((x) => x.key === p.list);
     // a list that cannot be asked in one language only stays when the whole source is in that language
@@ -232,10 +255,10 @@ const Browse = {
   SHELF_WAIT: 15000,
 
   /** One list of one source: its first page, ready for a shelf. */
-  async shelfPart(p) {
-    const ok = await this.partFits(p);
+  async shelfPart(p, lang = this.lang) {
+    const ok = await this.partFits(p, lang);
     if (!ok) return null;
-    const { def, src } = ok, lang = this.lang;
+    const { def, src } = ok;
     const feed = await Sources.load(`ext:${def.id}?op=browse&k=${encodeURIComponent(p.list)}&page=1${lang ? '&lang=' + lang : ''}`);
     const entries = (feed.entries || []).filter((e) => e.title && !e.nav);
     entries.forEach((e) => { e._src = src; });
@@ -306,9 +329,9 @@ const Browse = {
     // language most libraries drop out, and two shelves would show the same books); with no list left, no shelf.
     // Shelves decide in turn, top to bottom.
     const mix = sh.mix || [{ source: sh.source, list: sh.list }];
-    const key = (p) => p.source + ':' + p.list;
+    const key = (p) => p.source + ':' + p.list + '@' + (sh.lang || this.lang);   // the same list in another language is another list
     const use = await (this._claims = (this._claims || Promise.resolve()).then(async () => {
-      const fits = await Promise.all(mix.map((p) => this.partFits(p)));
+      const fits = await Promise.all(mix.map((p) => this.partFits(p, sh.lang || this.lang)));
       const can = mix.filter((p, i) => fits[i]);
       const fresh = can.filter((p) => !filled.has(key(p)));
       fresh.forEach((p) => filled.add(key(p)));
@@ -336,7 +359,7 @@ const Browse = {
       if (box === this._shelvesBox && el.isConnected) this.showShelf(sh, el, hit);
     };
     const timer = setTimeout(() => { if (!got.some((x) => x && x.entries.length) && !row.querySelector('[data-book]')) el.remove(); }, this.SHELF_WAIT);
-    await Promise.all(use.map((p, i) => this.shelfPart(p).catch(() => null).then((part) => { got[i] = part; left--; draw(); })));
+    await Promise.all(use.map((p, i) => this.shelfPart(p, sh.lang || this.lang).catch(() => null).then((part) => { got[i] = part; left--; draw(); })));
     clearTimeout(timer);
     if (!got.some((x) => x && x.entries.length) && !row.querySelector('[data-book]')) el.remove();   // nothing to show: no shelf
   },
@@ -463,7 +486,6 @@ const Browse = {
       $('#feedList').innerHTML = '';
       $('#feedTitle').textContent = title || src.name;
       $('#feedSearch').classList.add('hidden');
-      $('#feedLangs').classList.add('hidden');
       $('#feedMore').classList.add('hidden');
       $('#feedTabs').classList.add('hidden');
     }
@@ -558,7 +580,6 @@ const Browse = {
     $('#feedSearch').classList.toggle('hidden', !canSearch);
     $('#feedQuery').value = '';
     $('#feedQuery').placeholder = 'Search ' + (view.source.name || 'catalog');
-    $('#feedLangs').classList.toggle('hidden', view.source.id !== 'all');
     this.drawTabs(view);
     $('#feedList').classList.remove('grouped');
     if (view.grouped) { this.drawGroups(view); $('#feedMore').classList.add('hidden'); }
@@ -738,14 +759,14 @@ const Browse = {
    * One catalog's answer to a search. It never opens a login box: a catalog that needs a login is skipped without a word,
    * because global search is for what you can read right now. A slow or dead catalog gives up after 15 seconds.
    */
-  async searchCatalog(src, q) {
+  async searchCatalog(src, q, lang = this.lang) {
     const work = (async () => {
       try {
         let url;
         if (src.search) url = await Opds.searchUrl(src, null, q);
         else url = await Opds.searchUrl(src, await this.loadFeed(src.url, src), q);
         if (!url) return { src, entries: [], skipped: true };
-        if (this.lang && /^ext:/.test(url)) url += '&lang=' + encodeURIComponent(this.lang);
+        if (lang && /^ext:/.test(url)) url += '&lang=' + encodeURIComponent(lang);
         const result = await this.loadFeed(url, src);
         return { src, url, entries: (result.entries || []).slice(0, 50) };
       } catch (e) {
@@ -773,7 +794,7 @@ const Browse = {
   async globalSearch(q) {
     if (!q) return;
     this.stack = [];
-    const sources = this.all().filter((src) => this.speaks(src, this.lang));
+    const sources = this.all().filter((src) => this.speaksAny(src));
     const view = { source: { name: 'All catalogs', id: 'all' }, feed: { entries: [], next: null, search: null }, title: `“${q}”`, q, scroll: 0,
       grouped: true, onlyHits: !!store.get('er.onlyHits', false), groups: sources.map((src) => ({ src, state: 'loading', entries: [] })) };
     this.stack.push(view);
@@ -785,7 +806,11 @@ const Browse = {
   async searchGroup(view, g) {
     g.state = 'loading';
     this.drawGroup(view, g);
-    const r = await this.searchCatalog(g.src, view.q);
+    // a library with several of the chosen languages is asked in each (English and Hindi: two searches)
+    const langs = this.langs.length ? this.langs.filter((l) => this.speaks(g.src, l)) : [''];
+    const all = await Promise.all(langs.map((l) => this.searchCatalog(g.src, view.q, l)));
+    const got = this.interleave(all.map((x) => x.entries || []), new Set());     // one from each language in turn
+    const r = { url: (all.find((x) => x.url) || {}).url, entries: got, skipped: all.every((x) => x.skipped), error: all.every((x) => x.error || x.skipped) && all.some((x) => x.error) ? all.find((x) => x.error).error : '' };
     g.url = r.url || '';
     g.entries = (r.entries || []).filter((e) => e && !e.nav)
       .map((e, i) => Object.assign({}, e, { _src: g.src, _score: this.matchScore(e, view.q), _order: i }))
@@ -803,8 +828,7 @@ const Browse = {
       <p class="none gnone hidden"></p>` + view.groups.map((g, i) => `<section class="bshelf sgroup" data-g="${i}"></section>`).join('');
     list.querySelectorAll('[data-hits]').forEach((b) => { b.onclick = () => { view.onlyHits = b.dataset.hits === '1'; store.set('er.onlyHits', view.onlyHits); this.drawGroups(view); }; });
     if (!view.groups.length) {
-      const name = (this.LANGS.find((l) => l[0] === this.lang) || [])[1];
-      list.querySelector('.gnone').textContent = `None of your sources has ${name} books yet. Add “Free Scanned Books” under Add sources.`;
+      list.querySelector('.gnone').textContent = `None of your sources has books in ${this.langsText()} yet. Add “Free Scanned Books” under Add sources, or change Languages.`;
       list.querySelector('.gnone').classList.remove('hidden');
     }
     view.groups.forEach((g) => this.drawGroup(view, g));

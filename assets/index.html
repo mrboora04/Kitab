@@ -47,7 +47,7 @@
     <div id="sourceView">
       <header class="lib-head"><div><h1>Browse</h1><p class="muted">Free books from libraries around the web</p></div></header>
       <form id="globalSearch" class="search"><input id="globalQuery" type="search" placeholder="Search all free books" autocomplete="off"></form>
-      <div class="chips langbar" aria-label="Language"></div>
+      <button class="langpick" type="button"></button>
       <div id="shelves"></div>
       <h3 class="subhead">Your sources</h3>
       <div id="sourceList"></div>
@@ -74,7 +74,6 @@
       </header>
       <form id="feedSearch" class="search hidden"><input id="feedQuery" type="search" placeholder="Search" autocomplete="off"></form>
       <div id="feedTabs" class="chips tabs hidden" aria-label="Lists"></div>
-      <div id="feedLangs" class="chips langbar hidden" aria-label="Language"></div>
       <div id="feedStatus" class="status-box hidden"></div>
       <div class="feed-scroll"><div id="feedList"></div><p><button class="btn wide hidden" id="feedMore">Load more</button></p></div>
     </div>
@@ -108,6 +107,12 @@
     </section>
 
     <section class="more-card">
+      <h3>Books</h3>
+      <button class="set-row langpick-row" type="button"><label>Languages</label><span class="muted langpick-now"></span><span class="chev">›</span></button>
+      <p class="hint">Browse and search show books in these languages. Choose once; Kitab remembers.</p>
+    </section>
+
+    <section class="more-card">
       <h3>Eye care</h3>
       <div class="set-row stack"><label>Break reminder</label>
         <div class="seg" data-setting="eyeEvery"><button data-v="0">Off</button><button data-v="20">20m</button><button data-v="30">30m</button><button data-v="45">45m</button><button data-v="60">1h</button></div></div>
@@ -123,7 +128,7 @@
       <p class="hint">No ads, no account, no tracking. Kitab doesn’t host or store any books: sources look them up on free libraries, and a book is downloaded straight from there. The internet is used only when you browse or search, and your books and notes never leave your phone.</p>
     </section>
 
-    <p class="fineprint center">Kitab 1.38 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
+    <p class="fineprint center">Kitab 1.39 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
   </div>
 
   <nav id="navbar">
@@ -165,6 +170,7 @@
     <p id="dlgMsg" class="muted"></p>
     <input id="dlgInput" type="url" class="hidden" autocomplete="off" autocapitalize="off" spellcheck="false">
     <input id="dlgPass" type="password" class="hidden" placeholder="Password" autocomplete="off">
+    <div id="dlgExtra"></div>
     <div class="dialog-actions"><button class="btn" id="dlgCancel">Cancel</button><button class="btn primary" id="dlgOk">OK</button></div>
   </div>
 </div>
