@@ -1,7 +1,7 @@
 {
-  "versionCode": 49,
-  "versionName": "1.38",
-  "notes": "Search all libraries shows one row per library",
+  "versionCode": 50,
+  "versionName": "1.39",
+  "notes": "Choose your languages once",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "7b54743a266150680c73c4104b98874130fa957443897c9a1832309d1b221de1"
+  "sha256": "8aa859598504f192074370af58e86dac902f7380aa56c05d6d25ba4e15e53bc8"
 }
