@@ -812,3 +812,11 @@ body .sheet.bookpage { border-radius: 0; box-shadow: none; }
 
 /* a printed-looking cover with a label on it: the title starts under the label */
 .li.gbook .cover.badged .gen { padding-top: 34px; }
+
+/* Search all libraries: one row per library */
+#feedList.grouped { display: block; margin: 0 -16px; padding-top: 2px; }
+#feedList.grouped .gfilter { padding: 0 16px 12px; }
+#feedList.grouped .gnone { padding: 0 16px; }
+#feedList.grouped .sgroup.hidden { display: none; }
+#feedList.grouped .sgroup { margin-bottom: 18px; }
+#feedList.grouped .see-all.retry { color: var(--accent); }

@@ -560,7 +560,9 @@ const Browse = {
     $('#feedQuery').placeholder = 'Search ' + (view.source.name || 'catalog');
     $('#feedLangs').classList.toggle('hidden', view.source.id !== 'all');
     this.drawTabs(view);
-    this.drawEntries(view, view.feed.entries, false);
+    $('#feedList').classList.remove('grouped');
+    if (view.grouped) { this.drawGroups(view); $('#feedMore').classList.add('hidden'); }
+    else this.drawEntries(view, view.feed.entries, false);
     $('#feedList').parentElement.scrollTop = view.scroll || 0;
     if (/op=root/.test(view.url || '') && canSearch && !view.feed.entries.length) setTimeout(() => $('#feedQuery').focus(), 250);
   },
@@ -745,7 +747,7 @@ const Browse = {
         if (!url) return { src, entries: [], skipped: true };
         if (this.lang && /^ext:/.test(url)) url += '&lang=' + encodeURIComponent(this.lang);
         const result = await this.loadFeed(url, src);
-        return { src, entries: (result.entries || []).slice(0, 50) };
+        return { src, url, entries: (result.entries || []).slice(0, 50) };
       } catch (e) {
         if (e.needsLogin || e.status === 401 || e.status === 403) return { src, entries: [], skipped: true };   // needs a login: not searched
         return { src, entries: [], error: e.message || 'Could not search' };
@@ -766,57 +768,73 @@ const Browse = {
     return 0;
   },
 
-  /** Search every catalog at once. Results appear as each catalog answers, merged and de-duplicated, best matches first. */
+  /** Search every library at once. Each library gets its own row, filled as it answers: its books, "No results",
+   *  or "Did not answer" with Try again, so a library that is down is easy to see. */
   async globalSearch(q) {
     if (!q) return;
     this.stack = [];
     const sources = this.all().filter((src) => this.speaks(src, this.lang));
-    const langName = (this.LANGS.find((l) => l[0] === this.lang) || [])[1];
-    const view = { source: { name: 'All catalogs', id: 'all' }, feed: { entries: [], next: null, search: null }, title: `“${q}”`, q, scroll: 0 };
+    const view = { source: { name: 'All catalogs', id: 'all' }, feed: { entries: [], next: null, search: null }, title: `“${q}”`, q, scroll: 0,
+      grouped: true, onlyHits: !!store.get('er.onlyHits', false), groups: sources.map((src) => ({ src, state: 'loading', entries: [] })) };
     this.stack.push(view);
     this.renderFeed();
-    const seen = new Map();
-    let done = 0, got = 0, timer = null;
-    const failed = [];
-    const box = $('#feedStatus');
-    const progress = () => {
-      if (this.stack[this.stack.length - 1] !== view) return;
-      if (done >= sources.length) { this.status('done'); return; }
-      box.innerHTML = `<div class="spinner"></div><p>Searching ${done} of ${sources.length} sources${this.lang ? ' in ' + langName : ''}…</p>`;
-      box.classList.remove('hidden');
-    };
-    const redraw = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (this.stack[this.stack.length - 1] !== view) return;
-        const keep = $('#feedList').parentElement.scrollTop;
-        view.feed.entries.sort((x, y) => (y._score - x._score) || (x._order - y._order));
-        this.drawEntries(view, view.feed.entries, false);
-        $('#feedList').parentElement.scrollTop = keep;
-        if (done >= sources.length && !view.feed.entries.length) $('#feedList').innerHTML = `<p class="none">No free books found for “${esc(q)}”${this.lang ? ' in ' + langName + '. Try All, or add the Free Scanned Books source' : ''}.${this.lang ? '' : ' Newer books are usually still under copyright, so free libraries do not have them yet.'}</p>`;
-      }, 120);
-    };
-    if (!sources.length) { this.status('done'); $('#feedList').innerHTML = `<p class="none">None of your sources has ${esc(langName)} books yet. Add “Free Scanned Books” under Add sources.</p>`; return; }
-    progress();
-    await Promise.all(sources.map((src) => this.searchCatalog(src, q).then((r) => {
-      done++;
-      if (r.error) failed.push(src.name);
-      for (const e of r.entries) {
-        if (!e || e.nav || view.feed.entries.length >= 150) continue;      // a folder needs its own catalog to open
-        const entry = Object.assign({}, e, { _sourceName: src.name, _src: src, _score: this.matchScore(e, q), _order: got++ });
-        const key = (entry.title || '').toLowerCase() + '|' + (entry.authors || []).join(', ').toLowerCase();
-        const prev = seen.get(key);
-        if (prev) {                                                          // the same book from another catalog: keep the one that can be downloaded
-          if (!(prev.formats || []).length && (entry.formats || []).length) { view.feed.entries[view.feed.entries.indexOf(prev)] = entry; seen.set(key, entry); }
-          continue;
-        }
-        seen.set(key, entry);
-        view.feed.entries.push(entry);
-      }
-      progress();
-      redraw();
-    })));
-    if (this.stack[this.stack.length - 1] === view && failed.length && view.feed.entries.length) App.toast(`${failed.length > 2 ? failed.length + ' libraries' : failed.join(' and ')} did not answer this time`, 3500);
+    if (!sources.length) return;
+    await Promise.all(view.groups.map((g) => this.searchGroup(view, g)));
+  },
+
+  async searchGroup(view, g) {
+    g.state = 'loading';
+    this.drawGroup(view, g);
+    const r = await this.searchCatalog(g.src, view.q);
+    g.url = r.url || '';
+    g.entries = (r.entries || []).filter((e) => e && !e.nav)
+      .map((e, i) => Object.assign({}, e, { _src: g.src, _score: this.matchScore(e, view.q), _order: i }))
+      .sort((x, y) => (y._score - x._score) || (x._order - y._order));
+    g.state = r.skipped ? 'skipped' : r.error ? 'error' : g.entries.length ? 'done' : 'empty';
+    g.error = r.error || '';
+    this.drawGroup(view, g);
+  },
+
+  /** The search page: a filter, then one row per library. */
+  drawGroups(view) {
+    const list = $('#feedList');
+    list.classList.add('grouped');
+    list.innerHTML = `<div class="chips gfilter"><button class="chip${view.onlyHits ? '' : ' on'}" data-hits="0">All libraries</button><button class="chip${view.onlyHits ? ' on' : ''}" data-hits="1">Has results</button></div>
+      <p class="none gnone hidden"></p>` + view.groups.map((g, i) => `<section class="bshelf sgroup" data-g="${i}"></section>`).join('');
+    list.querySelectorAll('[data-hits]').forEach((b) => { b.onclick = () => { view.onlyHits = b.dataset.hits === '1'; store.set('er.onlyHits', view.onlyHits); this.drawGroups(view); }; });
+    if (!view.groups.length) {
+      const name = (this.LANGS.find((l) => l[0] === this.lang) || [])[1];
+      list.querySelector('.gnone').textContent = `None of your sources has ${name} books yet. Add “Free Scanned Books” under Add sources.`;
+      list.querySelector('.gnone').classList.remove('hidden');
+    }
+    view.groups.forEach((g) => this.drawGroup(view, g));
+  },
+
+  drawGroup(view, g) {
+    if (this.stack[this.stack.length - 1] !== view) return;
+    const i = view.groups.indexOf(g), el = $('#feedList').querySelector(`.sgroup[data-g="${i}"]`);
+    if (!el) return;
+    const lang = g.src.ext && g.src.def ? (g.src.def.lang === 'multi' ? '' : (this.LANGS.find((l) => l[0] === g.src.def.lang) || [])[1] || '') : '';
+    const note = { loading: 'Searching…', done: `${g.entries.length}${g.entries.length >= 50 ? '+' : ''} found`, empty: 'No results', error: 'Did not answer this time' }[g.state] || '';
+    const hide = g.state === 'skipped' || (view.onlyHits && g.state !== 'done' && g.state !== 'loading');
+    el.classList.toggle('hidden', hide);
+    el.innerHTML = `<div class="shelf-head"><div><h3>${esc(g.src.name)}</h3><small>${esc([lang, note].filter(Boolean).join(' · '))}</small></div>
+        ${g.state === 'done' && g.url ? '<button class="see-all">See all ›</button>' : g.state === 'error' ? '<button class="see-all retry">Try again</button>' : ''}</div>
+      ${g.state === 'loading' ? `<div class="shelf-row">${'<span class="shelf-wait"></span>'.repeat(3)}</div>` : ''}
+      ${g.state === 'done' ? `<div class="shelf-row">${g.entries.map((e, k) => this.rowHtml(e, k)).join('')}</div>` : ''}`;
+    el.querySelectorAll('[data-book]').forEach((b) => { b.onclick = () => this.showBook(g.entries[b.dataset.book]); });
+    const all = el.querySelector('.see-all:not(.retry)');
+    if (all) all.onclick = () => { view.scroll = $('#feedList').parentElement.scrollTop; this.open(g.src, g.url, `“${view.q}”`); };
+    const retry = el.querySelector('.retry');
+    if (retry) retry.onclick = () => this.searchGroup(view, g);
+    // nothing anywhere: say why that is likely
+    const box = $('#feedList').querySelector('.gnone');
+    const settled = view.groups.every((x) => x.state !== 'loading');
+    if (box && view.groups.length) {
+      const none = settled && !view.groups.some((x) => x.state === 'done');
+      box.classList.toggle('hidden', !none);
+      if (none) box.textContent = `No free books found for “${view.q}”. Newer books are usually still under copyright, so free libraries do not have them yet.`;
+    }
   },
 
   async search(q) {
@@ -993,7 +1011,9 @@ const Browse = {
     }
     if (this.stack.length) {
       const view = this.stack[this.stack.length - 1];
-      this.drawEntries(view, view.feed.entries, false);
+      const keep = $('#feedList').parentElement.scrollTop;
+      if (view.grouped) this.drawGroups(view); else this.drawEntries(view, view.feed.entries, false);
+      $('#feedList').parentElement.scrollTop = keep;
     }
   },
 };
