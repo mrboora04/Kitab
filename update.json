@@ -1,7 +1,7 @@
 {
-  "versionCode": 53,
-  "versionName": "1.42",
-  "notes": "A catalog source from the store can name the lists it opens on",
+  "versionCode": 54,
+  "versionName": "1.43",
+  "notes": "Browse has Shelves and Sources tabs",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "e598419128a59dc07ae815041f1416f9dcc8de068a969d072b7f4050526b40b0"
+  "sha256": "3a8640aa371bcc401fa258c0a1fa1a0e1210d3ab3eaf257f1ffd76ba3d19870a"
 }
