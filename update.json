@@ -1,7 +1,7 @@
 {
-  "versionCode": 52,
-  "versionName": "1.41",
-  "notes": "Sharp covers from catalogs; no repeated books on Load more",
+  "versionCode": 53,
+  "versionName": "1.42",
+  "notes": "A catalog source from the store can name the lists it opens on",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "ee2865efb5329f8d1ae2b8280ffb7bbd4737b5cdac42e05a9d897666caee153d"
+  "sha256": "e598419128a59dc07ae815041f1416f9dcc8de068a969d072b7f4050526b40b0"
 }
