@@ -202,12 +202,14 @@ const Sources = {
   pick(obj, path) {
     if (obj == null || !path) return undefined;
     let cur = [obj], many = false;
-    for (const part of String(path).split('.')) {
-      const list = part.endsWith('[]'), key = list ? part.slice(0, -2) : part;
+    // "locations[locationType.id=iiif-presentation]" keeps the items of a list whose field has that value
+    for (const part of String(path).split(/\.(?![^[]*\])/)) {
+      const where = /^([^[]*)\[([^\]=]+)=([^\]]*)\]$/.exec(part);
+      const list = !!where || part.endsWith('[]'), key = where ? where[1] : list ? part.slice(0, -2) : part;
       const next = [];
       for (const o of cur) {
         const v = key ? (o == null ? undefined : o[key]) : o;
-        if (list) { if (Array.isArray(v)) next.push(...v); } else if (v !== undefined && v !== null) next.push(v);
+        if (list) { if (Array.isArray(v)) next.push(...(where ? v.filter((x) => String(this.pick(x, where[2])) === where[3]) : v)); } else if (v !== undefined && v !== null) next.push(v);
       }
       cur = next;
       if (list) many = true;
