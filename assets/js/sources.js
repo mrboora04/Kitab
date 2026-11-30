@@ -42,7 +42,7 @@ const Sources = {
   health(id) {
     for (const r of this.repos) {
       const ix = this.indexes[r.url], st = ix && ix.status && ix.status.sources && ix.status.sources[id];
-      if (st) return { working: st.working !== false, checkedAt: ix.status.checkedAt || '' };
+      if (st) return { working: st.working === false ? false : st.working === null ? null : true, checkedAt: ix.status.checkedAt || '' };   // null: could not be checked
     }
     return null;
   },

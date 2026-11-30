@@ -16,12 +16,15 @@ const Browse = {
   get lang() { return this.langs[0] || ''; },
   LANGS: [['', 'All'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['ru', 'Russian'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['la', 'Latin']],
   tab: 'home',          // home or ext (Add sources)
+  btab: store.get('er.btab', 'shelves'),   // the Browse home's tab: shelves or sources
+  pins: store.get('er.pins', []),          // sources pinned to the top of Sources
   // shelves on the Browse home when the source list has none of its own (kitab-sources/shelves.json overrides these)
   SHELVES: [{"id": "lang", "title": "In {language}", "byLang": {"en": {"title": "Popular in English", "mix": [{"source": "gutenberg", "list": "popular"}, {"source": "open-library", "list": "popular"}]}, "es": {"mix": [{"source": "wikisource-es", "list": "novelas"}, {"source": "openstax", "list": "es"}]}, "fr": {"mix": [{"source": "wikisource-fr", "list": "romans"}, {"source": "wikisource-fr", "list": "contes"}]}, "de": {"mix": [{"source": "wikisource-de", "list": "romane"}, {"source": "wikisource-de", "list": "maerchen"}]}, "it": {"mix": [{"source": "wikisource-it", "list": "romanzi"}, {"source": "wikisource-it", "list": "racconti"}]}, "pt": {"mix": [{"source": "wikisource-pt", "list": "romances"}, {"source": "wikisource-pt", "list": "contos"}]}, "ru": {"mix": [{"source": "wikisource-ru", "list": "romany"}, {"source": "wikisource-ru", "list": "rasskazy"}]}, "ar": {"mix": [{"source": "african-storybook", "list": "ar"}]}}}, {"id": "popular", "title": "Popular classics", "mix": [{"source": "gutenberg", "list": "popular"}, {"source": "open-library", "list": "popular"}, {"source": "internet-archive", "list": "popular"}]}, {"id": "fiction", "title": "Novels and stories", "mix": [{"source": "open-library", "list": "fiction"}, {"source": "gutenberg", "list": "fiction"}, {"source": "wikisource", "list": "novels"}]}, {"id": "scans", "title": "From the world's libraries", "about": "Scanned by public and university libraries", "mix": [{"source": "internet-archive", "list": "popular"}, {"source": "internet-archive", "list": "classics"}]}, {"id": "children", "title": "For children", "mix": [{"source": "gutenberg", "list": "children"}, {"source": "open-library", "list": "children"}, {"source": "african-storybook", "list": "en"}]}, {"id": "textbooks", "title": "Free textbooks", "mix": [{"source": "openstax", "list": "all"}]}, {"id": "poetry", "title": "Poetry", "mix": [{"source": "open-library", "list": "poetry"}, {"source": "gutenberg", "list": "poetry"}, {"source": "wikisource", "list": "poems"}]}, {"id": "history", "title": "History", "mix": [{"source": "open-library", "list": "history"}, {"source": "gutenberg", "list": "history"}]}, {"id": "science", "title": "Science", "mix": [{"source": "open-library", "list": "science"}, {"source": "gutenberg", "list": "science"}]}, {"id": "philosophy", "title": "Philosophy", "mix": [{"source": "open-library", "list": "philosophy"}]}, {"id": "plays", "title": "Plays", "mix": [{"source": "wikisource", "list": "plays"}]}],
   shelfCache: {},      // shelf key -> { entries, src, at }
 
   init() {
     $('#goExt').onclick = () => this.go('ext');
+    $$('[data-btab]').forEach((b) => { b.onclick = () => { this.btab = b.dataset.btab; store.set('er.btab', this.btab); this.renderSources(); $('#pane-browse').scrollTop = 0; }; });
     $$('#pane-browse [data-go]').forEach((b) => { b.onclick = () => this.go(b.dataset.go); });
     ExtUI.init();
     this.drawLangPick();
@@ -44,18 +47,53 @@ const Browse = {
     if (inFeed) return;
     if (this.tab === 'ext') return ExtUI.render();
     if (typeof App !== 'undefined' && App.tab === 'browse') ExtUI.warm();     // only once Browse is really on screen
-    const card = (s, custom) => `
-      <button class="source" data-src="${esc(s.id)}">
-        <span class="src-icon">${s.icon || '🌐'}</span>
-        <span class="src-text"><b>${esc(s.name)}</b><small>${esc(s.blurb || s.url)}</small>${this.downNote(s)}</span>
-        ${custom ? `<span class="src-del" data-del="${esc(s.id)}" aria-label="Remove catalog">✕</span>` : '<span class="chev">›</span>'}
-      </button>`;
+    const sourcesTab = this.btab === 'sources';
+    $$('[data-btab]').forEach((b) => { b.classList.toggle('on', b.dataset.btab === this.btab); b.setAttribute('aria-selected', String(b.dataset.btab === this.btab)); });
+    $('#btabShelves').classList.toggle('hidden', sourcesTab);
+    $('#btabSources').classList.toggle('hidden', !sourcesTab);
     this.drawShelves();
-    $('#sourceList').innerHTML = Sources.catalogs().map((s) => card(s)).join('') + this.custom.map((s) => card(s, true)).join('');
+    // Sources, like a manga reader's: pinned ones first, then one group per language; a dot says whether each works today
+    const dot = (s) => {
+      const h = s.ext && s.def ? Sources.health(s.def.id) : null;
+      if (!h) return '';
+      const [cls, what] = h.working === false ? ['bad', 'Not working right now'] : h.working === null ? ['unk', 'Could not be checked today'] : ['ok', 'Working'];
+      return `<i class="src-dot ${cls}" title="${what}" aria-label="${what}"></i>`;
+    };
+    const card = (s, custom) => `
+      <div class="source srow" data-src="${esc(s.id)}" role="button" tabindex="0">
+        <span class="src-icon">${s.icon || '🌐'}</span>
+        <span class="src-text"><b>${esc(s.name)} ${dot(s)}</b><small>${esc((s.def && (s.def.blurb || s.def.license)) || s.blurb || s.url)}</small>${this.downNote(s)}</span>
+        ${custom ? `<button class="src-del" data-del="${esc(s.id)}" aria-label="Remove catalog">✕</button>` : ''}
+        <button class="src-pin${this.pins.includes(s.id) ? ' on' : ''}" data-pin="${esc(s.id)}" aria-label="${this.pins.includes(s.id) ? 'Unpin' : 'Pin to the top'}">${this.pins.includes(s.id) ? '★' : '☆'}</button>
+      </div>`;
+    const all = Sources.catalogs().map((s) => ({ s, custom: false })).concat(this.custom.map((s) => ({ s, custom: true })));
+    const langOf = (s) => (s.ext && s.def ? s.def.lang : s.lang) || 'multi';
+    const groups = new Map();
+    const add = (name, x) => { if (!groups.has(name)) groups.set(name, []); groups.get(name).push(x); };
+    const pinned = all.filter((x) => this.pins.includes(x.s.id));
+    for (const x of all) {
+      if (this.pins.includes(x.s.id)) continue;
+      const l = langOf(x.s);
+      add(x.custom ? 'Your catalogs' : l === 'multi' ? 'Many languages' : this.langName(l), Object.assign({ lang: l }, x));
+    }
+    // your languages first, then the others by name
+    const rank = (name) => { if (name === 'Many languages') return [0, '']; if (name === 'Your catalogs') return [3, '']; const c = (this.LANGS.find(([, n]) => n === name) || [name])[0]; const i = this.langs.indexOf(c); return [i >= 0 ? 1 : 2, i >= 0 ? String(i) : name]; };
+    const order = [...groups.keys()].sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1].localeCompare(y[1]); });
+    $('#sourceList').innerHTML = (pinned.length ? `<h3 class="subhead">Pinned</h3>${pinned.map((x) => card(x.s, x.custom)).join('')}` : '')
+      + order.map((g) => `<h3 class="subhead">${esc(g)}</h3>${groups.get(g).map((x) => card(x.s, x.custom)).join('')}`).join('');
     $$('#sourceList [data-src]').forEach((b) => {
       b.onclick = (e) => {
-        if (e.target.dataset.del) return;
+        if (e.target.closest('[data-del], [data-pin]')) return;
         this.openSource(this.all().find((s) => s.id === b.dataset.src));
+      };
+    });
+    $$('#sourceList [data-pin]').forEach((b) => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const id = b.dataset.pin;
+        this.pins = this.pins.includes(id) ? this.pins.filter((x) => x !== id) : this.pins.concat(id);
+        store.set('er.pins', this.pins);
+        this.renderSources();
       };
     });
     $$('#sourceList [data-del]').forEach((b) => {
@@ -413,7 +451,7 @@ const Browse = {
   /** "Not working right now", when the store's daily check says so. */
   downNote(s) {
     const h = s.ext && s.def ? Sources.health(s.def.id) : null;
-    if (!h || h.working) return '';
+    if (!h || h.working !== false) return '';
     const when = h.checkedAt ? new Date(h.checkedAt) : null;
     const ago = when && !isNaN(when) ? Math.max(0, Math.round((Date.now() - when) / 864e5)) : null;
     return `<small class="down">⚠️ Not working right now${ago == null ? '' : ago === 0 ? ' · checked today' : ` · checked ${ago} day${ago === 1 ? '' : 's'} ago`}</small>`;

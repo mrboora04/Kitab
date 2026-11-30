@@ -48,12 +48,13 @@
       <header class="lib-head"><div><h1>Browse</h1><p class="muted">Free books from libraries around the web</p></div></header>
       <form id="globalSearch" class="search"><input id="globalQuery" type="search" placeholder="Search all free books" autocomplete="off"></form>
       <button class="langpick" type="button"></button>
-      <div id="shelves"></div>
-      <h3 class="subhead">Your sources</h3>
+      <div class="btabs" role="tablist"><button role="tab" data-btab="shelves">Shelves</button><button role="tab" data-btab="sources">Sources</button></div>
+      <div id="btabShelves"><div id="shelves"></div></div>
+      <div id="btabSources" class="hidden">
       <div id="sourceList"></div>
-      <h3 class="subhead">Find more</h3>
       <button class="source" id="goExt"><span class="src-icon">➕</span><span class="src-text"><b>Add sources</b><small>Get more places to look for free books</small></span><span class="chev">›</span></button>
       <p class="fineprint">Kitab doesn’t host or store any books. A source looks books up on a free library for you, and when you tap Download the book comes straight from that library.</p>
+      </div>
     </div>
     <div id="extView" class="hidden">
       <button class="backlink" data-go="home"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Browse</button>
@@ -128,7 +129,7 @@
       <p class="hint">No ads, no account, no tracking. Kitab doesn’t host or store any books: sources look them up on free libraries, and a book is downloaded straight from there. The internet is used only when you browse or search, and your books and notes never leave your phone.</p>
     </section>
 
-    <p class="fineprint center">Kitab 1.42 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
+    <p class="fineprint center">Kitab 1.43 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
   </div>
 
   <nav id="navbar">

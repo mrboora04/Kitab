@@ -828,3 +828,17 @@ body .sheet.bookpage { border-radius: 0; box-shadow: none; }
 .langpick-row .langpick-now { margin-left: auto; margin-right: 6px; }
 .langlist { max-height: 52vh; overflow-y: auto; margin: 0 -4px; }
 .langlist .set-row { display: flex; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+
+/* Browse: Shelves and Sources tabs */
+.btabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 2px 0 16px; }
+.btabs button { background: none; border: 0; padding: 8px 0 10px; font: 600 15px/1 system-ui, sans-serif; color: var(--muted); border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.btabs button.on { color: var(--fg); border-bottom-color: var(--accent); }
+#btabSources .subhead:first-child { margin-top: 4px; }
+.source.srow { cursor: pointer; }
+.src-pin, .src-del { flex: none; background: none; border: 0; width: 40px; height: 40px; border-radius: 20px; font-size: 20px; color: var(--muted); }
+.src-pin.on { color: var(--accent); }
+.src-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; vertical-align: middle; }
+.src-dot.ok { background: #3c9a52; }
+.src-dot.bad { background: #c9483c; }
+.src-dot.unk { background: #b8b2a7; }
+#goExt { margin-top: 18px; }
