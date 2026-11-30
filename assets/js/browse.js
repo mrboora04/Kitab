@@ -519,10 +519,17 @@ const Browse = {
     for (let n = 0; n < 3 && feed.next && (feed.entries || []).length < 8 && !(feed.entries || []).some((e) => e.nav); n++) {
       const more = await this.loadFeed(feed.next, src).catch(() => null);
       if (!more) break;
-      feed.entries = (feed.entries || []).concat(more.entries || []);
+      feed.entries = (feed.entries || []).concat(this.fresh(feed.entries || [], more.entries || []));
       feed.next = more.next || null;
     }
     return feed;
+  },
+
+  /** The books of a next page that are not already in the list (a list of new books shifts while you read it). */
+  fresh(have, more) {
+    const key = (e) => e.id || e.nav || String(e.title).toLowerCase();
+    const seen = new Set(have.map(key));
+    return more.filter((e) => !seen.has(key(e)) && seen.add(key(e)));
   },
 
   /** The lists a source opens on: a recipe's own lists, or a catalog whose first page is only a few sections. */
@@ -755,8 +762,9 @@ const Browse = {
       const next = await this.fillUp(await this.loadFeed(view.feed.next, view.source), view.source);
       if (this.stack[this.stack.length - 1] !== view) return;   // you went elsewhere meanwhile
       view.feed.next = next.next;
-      view.feed.entries = view.feed.entries.concat(next.entries);
-      this.drawEntries(view, next.entries, true);
+      const add = this.fresh(view.feed.entries, next.entries);
+      view.feed.entries = view.feed.entries.concat(add);
+      this.drawEntries(view, add, true);
     } catch (e) {
       if (this.stack[this.stack.length - 1] === view) { btn.textContent = 'Load more'; App.toast(e.message, 3500); }
     } finally {

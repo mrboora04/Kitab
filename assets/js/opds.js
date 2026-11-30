@@ -110,7 +110,8 @@ const Opds = (() => {
       if (/noimages/.test(l.href)) score -= 1;
       formats.push({ format: f, url: l.href, size: l.length, score });
     }
-    const thumb = ls.find((l) => l.rel === REL_THUMB) || ls.find(isImage);
+    // the full cover when the feed has one (a thumbnail stretched to cover size is blurry); a site's "no cover" picture is not a cover
+    const thumb = [ls.find((l) => l.rel === REL_IMG), ls.find((l) => l.rel === REL_THUMB), ls.find(isImage)].find((l) => l && !/generic_cover|no[-_]?cover|placeholder/i.test(l.href));
     const title = text(e, 'title') || 'Untitled';
     let summary = describe(e);
     const entry = {
