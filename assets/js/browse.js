@@ -493,7 +493,7 @@ const Browse = {
     try {
       const feed = await this.fillUp(await this.loadFeed(url, src), src);
       const view = { source: src, url, feed, title: title || feed.title, scroll: 0 };
-      const tabs = this.stack.length ? null : this.tabsOf(feed);
+      const tabs = this.stack.length ? null : this.tabsOf(feed, src);
       if (tabs) {          // like a manga reader: the source's lists along the top, the first list's books straight away
         const first = await this.fillUp(await this.loadFeed(tabs[0].url, src), src);
         if (!first.search || !first.search.href) first.search = feed.search;
@@ -533,8 +533,11 @@ const Browse = {
   },
 
   /** The lists a source opens on: a recipe's own lists, or a catalog whose first page is only a few sections. */
-  tabsOf(feed) {
+  tabsOf(feed, src) {
     if (feed.tabs && feed.tabs.length) return feed.tabs;
+    // a catalog source from the store can name the lists it opens on ("browse": [{ label, url }])
+    const own = src && src.def && src.def.type === 'opds' && Array.isArray(src.def.browse) ? src.def.browse.filter((b) => b && b.label && /^https:\/\//.test(b.url || '') && Sources.hostOk(src.def, b.url)) : [];
+    if (own.length) return own.slice(0, 12).map((b) => ({ label: String(b.label).slice(0, 30), url: b.url }));
     const e = feed.entries || [];
     if (e.length < 2 || e.length > 12 || !e.every((x) => x.nav)) return null;
     this.shortenSections(e);
