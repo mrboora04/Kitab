@@ -1,7 +1,7 @@
 {
-  "versionCode": 54,
-  "versionName": "1.43",
-  "notes": "Browse has Shelves and Sources tabs",
+  "versionCode": 55,
+  "versionName": "1.44",
+  "notes": "More languages to choose",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "3a8640aa371bcc401fa258c0a1fa1a0e1210d3ab3eaf257f1ffd76ba3d19870a"
+  "sha256": "1fffa6587a1c6f65ad592521258077755943bf321eaabd275f9ddae6d6126edc"
 }
