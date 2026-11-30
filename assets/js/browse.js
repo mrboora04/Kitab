@@ -14,7 +14,9 @@ const Browse = {
   // The first is the main one: the shelves are in it, and each other language gets its own shelf.
   langs: (() => { const l = store.get('er.langs', null); if (Array.isArray(l)) return l; const old = store.get('er.lang', ''); return old ? [old] : []; })(),
   get lang() { return this.langs[0] || ''; },
-  LANGS: [['', 'All'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['ru', 'Russian'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['la', 'Latin']],
+  LANGS: [['', 'All'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['ru', 'Russian'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['la', 'Latin'],
+    ['bn', 'Bengali'], ['pa', 'Punjabi'], ['sa', 'Sanskrit'], ['ta', 'Tamil'], ['te', 'Telugu'], ['ur', 'Urdu'], ['gu', 'Gujarati'],
+    ['pl', 'Polish'], ['uk', 'Ukrainian'], ['he', 'Hebrew'], ['ko', 'Korean']],
   tab: 'home',          // home or ext (Add sources)
   btab: store.get('er.btab', 'shelves'),   // the Browse home's tab: shelves or sources
   pins: store.get('er.pins', []),          // sources pinned to the top of Sources
