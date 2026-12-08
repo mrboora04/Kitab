@@ -623,7 +623,7 @@ const Browse = {
       box.innerHTML = '<div class="spinner"></div>';
       box.classList.remove('hidden');
     } else if (kind === 'error') {
-      box.innerHTML = `<p>⚠️ ${esc(msg || 'Something went wrong')}</p><button class="btn primary" id="retry">Try again</button> <button class="btn" id="giveUp">Back</button>`;
+      box.innerHTML = `<p>${esc(msg || 'Kitab could not reach this library. Check your internet connection.')}</p><button class="btn primary" id="retry">Try again</button> <button class="btn" id="giveUp">Back</button>`;
       box.classList.remove('hidden');
       $('#retry').onclick = retry;
       $('#giveUp').onclick = () => this.back();

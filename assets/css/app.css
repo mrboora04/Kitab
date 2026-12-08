@@ -1,7 +1,7 @@
 /* ---------- Themes ---------- */
-body[data-theme="paper"] { --bg:#fbf8f2; --fg:#24211c; --muted:#857c70; --panel:#ffffff; --line:rgba(0,0,0,.09); --accent:#c45c34; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:normal; }
-body[data-theme="sepia"] { --bg:#f1e6cf; --fg:#4a3926; --muted:#8c7558; --panel:#f8efdc; --line:rgba(74,57,38,.14); --accent:#a0522d; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
-body[data-theme="mint"]  { --bg:#e2eddd; --fg:#203020; --muted:#5f735c; --panel:#eef5eb; --line:rgba(32,48,32,.12); --accent:#3c7a48; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
+body[data-theme="paper"] { --bg:#fbf8f2; --fg:#24211c; --muted:#6f6659; --panel:#ffffff; --line:rgba(0,0,0,.09); --accent:#c45c34; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:normal; }
+body[data-theme="sepia"] { --bg:#f1e6cf; --fg:#4a3926; --muted:#75604a; --panel:#f8efdc; --line:rgba(74,57,38,.14); --accent:#a0522d; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
+body[data-theme="mint"]  { --bg:#e2eddd; --fg:#203020; --muted:#566a53; --panel:#eef5eb; --line:rgba(32,48,32,.12); --accent:#3c7a48; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
 body[data-theme="dusk"]  { --bg:#2a2b2f; --fg:#d9d4ca; --muted:#97928a; --panel:#35363b; --line:rgba(255,255,255,.1); --accent:#e8a173; --accent-fg:#1b1b1b; --pdf-filter:invert(.86) hue-rotate(180deg); --pdf-blend:normal; }
 body[data-theme="night"] { --bg:#000000; --fg:#b9b2a6; --muted:#7c766d; --panel:#151515; --line:rgba(255,255,255,.1); --accent:#e8a173; --accent-fg:#111; --pdf-filter:invert(1) hue-rotate(180deg) brightness(.8); --pdf-blend:normal; }
 
@@ -587,7 +587,7 @@ body:not(.funky) .swatches button { border: 0; box-shadow: 0 0 0 .5px rgba(0,0,0
 body:not(.funky) .swatches button.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 body:not(.funky) .switch { width: 51px; height: 31px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
 body:not(.funky) .switch::after { width: 27px; height: 27px; top: 2px; left: 2px; box-shadow: 0 2px 5px rgba(0,0,0,.3); transition: transform .25s var(--ease); }
-body:not(.funky) .switch:checked { background: #34c759; }
+body:not(.funky) .switch:checked { background: var(--accent); }
 body:not(.funky) .switch:checked::after { transform: translateX(20px); }
 body:not(.funky) .tool { border: 0; background: color-mix(in srgb, var(--fg) 6%, transparent); border-radius: 12px; }
 body:not(.funky) .tool.listen { background: color-mix(in srgb, var(--fg) 6%, transparent); border: 0; }
@@ -842,3 +842,7 @@ body .sheet.bookpage { border-radius: 0; box-shadow: none; }
 .src-dot.bad { background: #c9483c; }
 .src-dot.unk { background: #b8b2a7; }
 #goExt { margin-top: 18px; }
+
+/* The ⋮ on a book: the dot stays small, the place you can tap is finger-sized (44 px) */
+.book .more::before { content: ""; position: absolute; inset: -8px; }
+body:not(.funky) .book .more::before { inset: -9px -7px; }

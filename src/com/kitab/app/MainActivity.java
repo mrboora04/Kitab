@@ -89,7 +89,10 @@ public class MainActivity extends Activity {
         s.setSaveFormData(false);
         if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
         WebView.setWebContentsDebuggingEnabled(false);
-        s.setTextZoom(100);
+        // Text follows the phone's font size (Settings → Display), up to 130% so menus and shelves keep their shape;
+        // pinch-to-zoom stays off (it would zoom the whole app, not the text)
+        float scale = getResources().getConfiguration().fontScale;
+        s.setTextZoom(Math.round(Math.max(0.85f, Math.min(1.3f, scale)) * 100));
         s.setSupportZoom(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);  // catalog covers can be plain http

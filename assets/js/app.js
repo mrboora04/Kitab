@@ -1260,7 +1260,7 @@ const EyeCare = {
     this.countdown(secs, () => 'Look far away…', () => {
       this.state.active = 0; this.state.skips = 0; this.save();
       this.close();
-      toast('Welcome back 👀');
+      toast('Rest done. Back to your book.');
     });
   },
 
