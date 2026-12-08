@@ -1,7 +1,7 @@
 {
-  "versionCode": 56,
-  "versionName": "1.45",
-  "notes": "Recipes can pick the item of a list that matches",
+  "versionCode": 57,
+  "versionName": "1.46",
+  "notes": "Easier to read and to tap (from the UI audit)",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "5fa50c21c88d27a19927c92b049d847e1b966115f5c303d4af38ca29fe46215f"
+  "sha256": "40608cfdbb7a820da0ce38459ad12dc4e8da18c794149179df4e69e2e3a1a374"
 }
