@@ -1,0 +1,53 @@
+// 1.38: searching all libraries shows one row per library: its books, "No results", or "Did not answer" + Try again.
+const { SOURCES, APP } = require('./helpers');
+const { chromium } = require('playwright'); const fs = require('fs');
+const R = SOURCES + '/sources/';
+const defs = Object.fromEntries(['internet-archive', 'open-library', 'wikisource'].map((id) => [id, { def: JSON.parse(fs.readFileSync(R + id + '.json', 'utf8')), repo: 'x', at: Date.now() }]));
+(async () => {
+  const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.addInitScript((defs) => { localStorage.clear(); localStorage.setItem('er.repos', '[]'); localStorage.setItem('er.ext', JSON.stringify(defs));
+    window.__iaDown = true; window.__asked = [];
+    window.Android = { listBooks() { return '[]'; }, canSpeak() { return false; }, setKeepScreenOn() {}, setBrightness() {}, setVolumeKeys() {}, setFullscreen() {}, setBarColor() {}, stopSpeaking() {}, setSecure() {}, appVersion() { return 0; },
+      httpGet(id, url) { __asked.push(url); const u = new URL(url); let status = 200, body = '';
+        if (u.host === 'gutendex.com') body = JSON.stringify({ count: 2, next: null, results: [{ id: 84, title: 'Frankenstein; Or, The Modern Prometheus', authors: [{ name: 'Shelley, Mary' }], formats: { 'application/epub+zip': 'https://www.gutenberg.org/ebooks/84.epub3.images' } }, { id: 41445, title: 'Frankenstein', authors: [], formats: {} }] });
+        else if (u.host === 'archive.org') { if (__iaDown) status = 503; else body = JSON.stringify({ response: { numFound: 1, docs: [{ identifier: 'frank1831', title: 'Frankenstein (1831)', creator: 'Shelley' }] } }); }
+        else if (u.host === 'openlibrary.org') body = JSON.stringify({ numFound: 0, docs: [] });
+        else if (/wikisource/.test(u.host)) body = JSON.stringify({ query: { searchinfo: { totalhits: 2 }, search: [{ pageid: 1, title: 'Frankenstein, or the Modern Prometheus (1818)' }, { pageid: 2, title: 'Frankenstein/Chapter 1' }] } });
+        else status = 404;
+        setTimeout(() => App.onHttp({ id, status, url, body }), u.host === 'openlibrary.org' ? 400 : 50); } }; }, defs);
+  const fails = []; const ok = (c, w) => { console.log((c ? 'PASS ' : 'FAIL ') + w); if (!c) fails.push(w); };
+  await page.goto(APP); await page.waitForTimeout(400);
+  await page.addStyleTag({ content: '#toast{opacity:0!important}' });
+  await page.click('#navbar [data-tab=browse]'); await page.waitForTimeout(300);
+  await page.fill('#globalQuery', 'frankenstein'); await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  const early = await page.evaluate(() => [...document.querySelectorAll('.sgroup:not(.hidden)')].map((g) => g.querySelector('h3').textContent + ':' + g.querySelector('small').textContent));
+  ok(early.some((x) => /Searching/.test(x)), 'while libraries answer, their rows say Searching…: ' + early.join(' | '));
+  await page.waitForTimeout(1500);
+  const rows = () => page.evaluate(() => [...document.querySelectorAll('.sgroup:not(.hidden)')].map((g) => ({ name: g.querySelector('h3').textContent, note: g.querySelector('small').textContent, books: [...g.querySelectorAll('.cap b')].map((x) => x.textContent), btn: (g.querySelector('.see-all') || {}).textContent || '' })));
+  let r = await rows();
+  console.log(JSON.stringify(r.map((x) => [x.name, x.note, x.books.length, x.btn])));
+  const by = (n) => r.find((x) => x.name.startsWith(n));
+  ok(by('Project Gutenberg') && by('Project Gutenberg').books.length === 2 && /2 found/.test(by('Project Gutenberg').note) && /See all/.test(by('Project Gutenberg').btn), 'a library with books: its own row, how many, and See all');
+  ok(by('Open Library') && /No results/.test(by('Open Library').note), 'a library with nothing: "No results"');
+  ok(by('Free Scanned') && /Did not answer/.test(by('Free Scanned').note) && /Try again/.test(by('Free Scanned').btn), 'a library that is down: "Did not answer this time" and Try again');
+  ok(by('Wikisource') && by('Wikisource').books.join() === 'Frankenstein, or the Modern Prometheus (1818)', 'Wikisource shows the book, not its chapters');
+  ok(!(await page.$('.sgroup .badge:not(.have)')), 'books in a row do not repeat the library name on every cover');
+  await page.screenshot({ path: 'shots/v50-grouped.png' });
+  await page.evaluate(() => { window.__iaDown = false; });
+  await page.click('.sgroup .retry'); await page.waitForTimeout(600); r = await rows();
+  ok(by('Free Scanned') && by('Free Scanned').books.join() === 'Frankenstein (1831)', 'Try again fills that row when the library answers');
+  await page.click('.gfilter [data-hits="1"]'); await page.waitForTimeout(200); r = await rows();
+  ok(!r.some((x) => /No results|Did not answer/.test(x.note)) && r.length === 3, 'Has results hides the empty rows: ' + r.map((x) => x.name).join(', '));
+  ok(await page.evaluate(() => store.get('er.onlyHits')) === true, 'and is remembered');
+  await page.click('.gfilter [data-hits="0"]'); await page.waitForTimeout(200);
+  await page.evaluate(() => [...document.querySelectorAll('.sgroup')].find((g) => /Gutenberg/.test(g.textContent)).querySelector('.see-all').click()); await page.waitForTimeout(600);
+  ok(!(await page.$('#feedList.grouped')) && (await page.$$('#feedList > .gbook')).length === 2, 'See all opens that library\'s search');
+  await page.evaluate(() => Browse.back()); await page.waitForTimeout(300);
+  ok((await page.$$('#feedList.grouped .sgroup')).length >= 4, 'Back returns to the rows');
+  await page.click('.sgroup .gbook'); await page.waitForSelector('#bookSheet.open');
+  ok(/Frankenstein/.test(await page.textContent('#sheetBody h3')), 'tapping a book opens its page');
+  ok(!errs.length, 'no errors ' + errs.join('|'));
+  await b.close(); process.exitCode = fails.length ? 1 : 0;
+})();

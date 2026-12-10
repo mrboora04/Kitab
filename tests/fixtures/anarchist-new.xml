@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://theanarchistlibrary.org/opds/new/1</id>
+  <link rel="self" href="https://theanarchistlibrary.org/opds/new/1" type="application/atom+xml;profile=opds-catalog;kind=acquisition" title="Latest entries"/>
+  <link rel="first" href="https://theanarchistlibrary.org/opds/new/1" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <link rel="last" href="https://theanarchistlibrary.org/opds/new/3382" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <link rel="next" href="https://theanarchistlibrary.org/opds/new/2" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <link rel="search" href="https://theanarchistlibrary.org/opensearch.xml" type="application/opensearchdescription+xml" title="Search"/>
+  <link rel="start" href="https://theanarchistlibrary.org/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation" title="The Anarchist Library"/>
+  <link rel="up" href="https://theanarchistlibrary.org/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation" title="The Anarchist Library"/>
+  <title>Latest entries</title>
+  <updated>2026-11-28T01:45:15+00:00</updated>
+  <icon>https://theanarchistlibrary.org/favicon.ico</icon>
+  <author>
+    <name>The Anarchist Library</name>
+    <uri>https://theanarchistlibrary.org</uri>
+  </author>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/colin-ward-fringe-benefits</id>
+    <title>Fringe Benefits</title>
+    <updated>2026-11-25T19:18:12.055000000+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author>
+      <name>Colin Ward</name>
+      <uri>https://theanarchistlibrary.org/category/author/colin-ward</uri>
+    </author>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml"><div>Colin Ward’s weekly column in the journal <em>New Statesman and Society</em> called <em>Fringe Benefits</em>. Many of the titles should be read as having the words ‘Fringe Benefits:’ before it, so ‘Fringe Benefits: Back Pages’, i.e. the fringe benefits of back pages.</div>
+<div>Introduction from <em>Anarchist Seeds Beneath the Snow</em>. &lt;<a class="text-amuse-link" href="https://archive.org/details/Seeds_Beneath_the_Snow_9781604866674">www.archive.org</a>&gt; <br/> 2–244 &amp; 397–400. Half of all the ‘Fringe Benefits’ columns in ‘The New Statesman &amp; Society’. &lt;<a class="text-amuse-link" href="https://archive.org/details/half-of-all-the-fringe-benefits-columns-in-the-new-statesman">www.archive.org</a>&gt; <br/> 225. Colin Ward is Amazed at Getting Out of the Labyrinth. Originally printed in <em>New Statesman &amp; Society</em> (April 22, 1994): 30. &lt;<a class="text-amuse-link" href="https://files.libcom.org/files/Colin-Ward-reader.pdf">www.files.libcom.org</a>&gt; <br/> 226. Squatters in Rural Norfolk Have a Message ... Originally printed in <em>New Statesman &amp; Society</em> (June 9, 1995): 30. &lt;<a class="text-amuse-link" href="https://files.libcom.org/files/Colin-Ward-reader.pdf">www.files.libcom.org</a>&gt; <br/> 227. Colin Ward Reappraises The Titmuss Book That Gave New Meaning To the Expression “Blood Bank”. Originally printed in <em>New Statesman &amp; Society</em> (8 March 1996): 35. &lt;<a class="text-amuse-link" href="https://files.libcom.org/files/Colin-Ward-reader.pdf">www.files.libcom.org</a>&gt;</div></div>
+    </content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/colin-ward-fringe-benefits.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/graham-purchase-kropotkin-and-the-rise-of-revolutionary-anarchism</id>
+    <title>Kropotkin and the Rise of Revolutionary Anarchism</title>
+    <updated>2026-11-22T14:32:25.976000000+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author>
+      <name>Graham Purchase</name>
+      <uri>https://theanarchistlibrary.org/category/author/graham-purchase</uri>
+    </author>
+    <summary>Review</summary>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <div>Scanned from Anarcho-Syndicalist Review 31 (April 2001)</div>
+      </div>
+    </content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/graham-purchase-kropotkin-and-the-rise-of-revolutionary-anarchism.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/zoe-samudzi-on-a-black-feminist-anarchism</id>
+    <title>On a Black Feminist Anarchism</title>
+    <updated>2026-11-21T03:31:17+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author>
+      <name>Zoé Samudzi</name>
+      <uri>https://theanarchistlibrary.org/category/author/zoe-samudzi</uri>
+    </author>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <div>https://www.youtube.com/watch?v=F09BowIVEQo</div>
+      </div>
+    </content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/zoe-samudzi-on-a-black-feminist-anarchism.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/dickhead-bidge-under-the-radar-the-changing-face-of-repression-against-anarchism-and-punk-in-in</id>
+    <title>Under the Radar? The Changing Face of Repression Against Anarchism and Punk in Indonesia</title>
+    <updated>2026-11-19T19:37:48+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author>
+      <name>DIY Conspiracy</name>
+      <uri>https://theanarchistlibrary.org/category/author/diy-conspiracy</uri>
+    </author>
+    <author>
+      <name>Dickhead Bidge</name>
+      <uri>https://theanarchistlibrary.org/category/author/dickhead-bidge</uri>
+    </author>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <div>https://diyconspiracy.net/under-the-radar-anarchism-punk-indonesia/</div>
+      </div>
+    </content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/dickhead-bidge-under-the-radar-the-changing-face-of-repression-against-anarchism-and-punk-in-in.epub" type="application/epub+zip"/>
+  </entry>
+  <entry>
+    <id>https://theanarchistlibrary.org/library/steve-moog-the-everyday-resistance-of-anarchist-punks-in-bandung-indonesia</id>
+    <title>The Everyday Resistance of Anarchist Punks in Bandung, Indonesia</title>
+    <updated>2026-11-19T19:14:44+00:00</updated>
+    <dc:language xmlns:dc="http://purl.org/dc/elements/1.1/">en</dc:language>
+    <author>
+      <name>Steve Moog</name>
+      <uri>https://theanarchistlibrary.org/category/author/steve-moog</uri>
+    </author>
+    <summary>Bandung is a city of punks and prayer...</summary>
+    <content type="xhtml">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        <div>https://www.anthropology-news.org/articles/the-everyday-resistance-of-anarchist-punks-in-bandung-indonesia/</div>
+      </div>
+    </content>
+    <link rel="http://opds-spec.org/acquisition" href="https://theanarchistlibrary.org/library/steve-moog-the-everyday-resistance-of-anarchist-punks-in-bandung-indonesia.epub" type="application/epub+zip"/>
+  </entry>
+</feed>

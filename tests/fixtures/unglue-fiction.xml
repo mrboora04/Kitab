@@ -1,0 +1,1076 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns:dcterms="http://purl.org/dc/terms/"
+      xmlns:opds="http://opds-spec.org/"
+      xmlns="http://www.w3.org/2005/Atom"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xmlns:schema="http://schema.org/"
+      xsi:noNamespaceSchemaLocation="http://www.kbcafe.com/rss/atom.xsd.xml"
+      xsi:schemaLocation="http://purl.org/dc/elements/1.1/ http://dublincore.org/schemas/xmls/qdc/2008/02/11/dc.xsd
+      http://purl.org/dc/terms/ http://dublincore.org/schemas/xmls/qdc/2008/02/11/dcterms.xsd">
+      <title>
+ Unglue.it Fiction - sorted by newest
+</title><id>
+ https://unglue.it/api/opds/kw.Fiction/?order_by=newest
+</id><updated>
+ 2026-11-29T20:04:14.973479+00:00
+</updated><author>
+ <name>
+  unglue.it
+ </name>
+ <uri>
+  https://unglue.it
+ </uri>
+</author><link href="https://unglue.it/api/opds/kw.Fiction/?order_by=newest" rel="start" title="First 10" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+<link href="https://unglue.it/api/opds/kw.Fiction/?order_by=newest&amp;page=1" rel="next" title="Next 10" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+<link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular" opds:facetGroup="Order" rel="http://opds-spec.org/facet" title="Sorted by popularity" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+<link href="https://unglue.it/api/opds/kw.Fiction/?order_by=newest" opds:activeFacet="true" opds:facetGroup="Order" rel="http://opds-spec.org/facet" title="Sorted by newest" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+<entry>
+ <title>
+  War and Peace, Simplified Names Edition
+ </title>
+ <id>
+  https://unglue.it/api/id/work/555317/
+ </id>
+ <updated>
+  2022-12-11T20:26:35
+ </updated>
+ <link dcterms:rights="CC BY-SA" href="https://unglue.it/download_ebook/390958/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
+ <link href="https://files.unglue.it/cache/0d/6d/0d6df25c5482b21d1bf79dca5cecad7f.jpg" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://files.unglue.it/cache/3d/ac/3dac3a3b143bc8df24b7a0d8dac46407.jpg" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  2022
+ </dcterms:issued>
+ <author>
+  <name>
+   Leo Tolstoy
+  </name>
+ </author>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  &lt;p style="margin-left:0in; margin-right:0in"&gt;A faithful version of Louise and Aylmer Maudes&amp;rsquo; translation from 1922 but with small edits that make the text more readable. This edition eliminates many anachronisms, clarifies awkwardly translated passages, and simplifies character names. Now the reader can simply enjoy the text without puzzling over the author&amp;rsquo;s intention. No longer do readers have to puzzle out the confusing elements of the text. Instead, they can simply enjoy the actions and passion of the characters. Plot and character are no longer hidden behind awkwardly translated and hard-to-follow wordplay.&lt;/p&gt;
+ </content>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Literature/?order_by=popular&amp;page=0" rel="related" title="Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="3">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  メイカーズ
+ </title>
+ <id>
+  https://unglue.it/api/id/work/152952/
+ </id>
+ <updated>
+  2015-12-06T22:31:36
+ </updated>
+ <link dcterms:rights="CC BY-NC-SA" href="https://unglue.it/download_ebook/3169/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/x-mobipocket-ebook"/>
+ <link href="https://files.unglue.it/cache/ef/37/ef3747233b3f71300314ceb7bd99ff59.jpg" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://files.unglue.it/cache/03/d0/03d043545aa75799bb98ee21db4aa067.jpg" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+ </dcterms:issued>
+ <author>
+  <name>
+   Cory Doctorow
+  </name>
+ </author>
+ <dcterms:language>
+  ja
+ </dcterms:language>
+ <content type="html">
+  &lt;p&gt;シリコンバレーで働く新聞記者兼ブロガーのスザンヌ・チャーチは巨大企業を買収した起業家ランドン・ケトルウェルにスカウトされて彼の新たなプロジェクトの取材を依頼される。取材のためにフロリダに飛んだ彼女の前に現れたのはショッピングモールの廃墟を本拠地にする2人の天才的ハードウェアハッカーだった。&lt;/p&gt;
+
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+ </content>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction / Technological">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%20/%20Technological/?order_by=popular&amp;page=0" rel="related" title="Fiction / Technological" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Intellectual property">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Intellectual%20property/?order_by=popular&amp;page=0" rel="related" title="Intellectual property" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Inventors">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Inventors/?order_by=popular&amp;page=0" rel="related" title="Inventors" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Technology">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Technology/?order_by=popular&amp;page=0" rel="related" title="Technology" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="3">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  War and Peace
+ </title>
+ <id>
+  https://unglue.it/api/id/work/156702/
+ </id>
+ <updated>
+  2018-10-21T01:36:09
+ </updated>
+ <link dcterms:rights="CC BY-NC" href="https://unglue.it/download_ebook/209548/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" schema:version="0.2" type="application/epub+zip"/>
+ <link dcterms:rights="CC BY-NC" href="https://unglue.it/download_ebook/4711/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
+ <link href="https://files.unglue.it/cache/06/76/0676f2c48ca9cb443123f8e4ba129580.jpg" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://files.unglue.it/cache/68/0e/680effe8d15b827f9456581ea58924be.jpg" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  1869-2015
+ </dcterms:issued>
+ <author>
+  <name>
+   Leo Tolstoy, graf
+  </name>
+ </author>
+ <dcterms:publisher>
+  Recovering the Classics
+ </dcterms:publisher>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  &lt;p&gt;&lt;em&gt;&lt;strong&gt;[from &lt;a href="https://en.wikipedia.org/wiki/War_and_Peace"&gt;Wikipedia&lt;/a&gt;] War and Peace&lt;/strong&gt;&lt;/em&gt;&amp;nbsp;(&lt;a href="https://en.wikipedia.org/wiki/Reforms_of_Russian_orthography" title="Reforms of Russian orthography"&gt;pre-reform Russian&lt;/a&gt;:&amp;nbsp;&lt;strong&gt;Война́ и миръ&lt;/strong&gt;; post-reform&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Russian_language" title="Russian language"&gt;Russian&lt;/a&gt;:&amp;nbsp;&lt;strong&gt;Война́ и мир&lt;/strong&gt;,&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Romanization_of_Russian" title="Romanization of Russian"&gt;translit.&lt;/a&gt;&amp;nbsp;&lt;em&gt;Voyn&amp;aacute; i mir&lt;/em&gt;&lt;a href="https://en.wikipedia.org/wiki/Help:IPA_for_Russian" title="Help:IPA for Russian"&gt;[vɐjˈna i ˈmʲir]&lt;/a&gt;) is a&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Novel" title="Novel"&gt;novel&lt;/a&gt;&amp;nbsp;by the Russian author&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Leo_Tolstoy" title="Leo Tolstoy"&gt;Leo Tolstoy&lt;/a&gt;. It is regarded as one of the central works of world literature.&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-1"&gt;[1]&lt;/a&gt;&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-2"&gt;[2]&lt;/a&gt;&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-3"&gt;[3]&lt;/a&gt;&amp;nbsp;&lt;em&gt;War and Peace&lt;/em&gt;&amp;nbsp;and Tolstoy&amp;#39;s other major prose work,&amp;nbsp;&lt;em&gt;&lt;a href="https://en.wikipedia.org/wiki/Anna_Karenina" title="Anna Karenina"&gt;Anna Karenina&lt;/a&gt;&lt;/em&gt;&amp;nbsp;(1875&amp;ndash;77), are considered Tolstoy&amp;#39;s finest literary achievements.&lt;/p&gt;
+
+&lt;p&gt;The novel charts the history of the&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/French_invasion_of_Russia" title="French invasion of Russia"&gt;French invasion of Russia&lt;/a&gt;, and the impact of the&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Napoleonic_era" title="Napoleonic era"&gt;Napoleonic era&lt;/a&gt;&amp;nbsp;on&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Tsarist" title="Tsarist"&gt;Tsarist&lt;/a&gt;society, through the stories of five Russian&amp;nbsp;&lt;a href="https://en.wikipedia.org/wiki/Aristocracy" title="Aristocracy"&gt;aristocratic&lt;/a&gt;&amp;nbsp;families. Portions of an earlier version, titled&amp;nbsp;&lt;em&gt;The Year 1805&lt;/em&gt;,&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-Pevear_2008_VIII.E2.80.93IX-4"&gt;[4]&lt;/a&gt;&amp;nbsp;were serialized in&amp;nbsp;&lt;em&gt;&lt;a href="https://en.wikipedia.org/wiki/The_Russian_Messenger" title="The Russian Messenger"&gt;The Russian Messenger&lt;/a&gt;&lt;/em&gt;&amp;nbsp;between 1865 and 1867. The novel was first published in its entirety in 1869.&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-Knowles-5"&gt;[5]&lt;/a&gt;&amp;nbsp;&lt;em&gt;&lt;a href="https://en.wikipedia.org/wiki/Newsweek" title="Newsweek"&gt;Newsweek&lt;/a&gt;&lt;/em&gt;&amp;nbsp;in 2009 ranked it first in its&amp;nbsp;&lt;em&gt;Top 100 Books&lt;/em&gt;.&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-Newsweek.27s_Top_100_Books:_The_Meta-List-6"&gt;[6]&lt;/a&gt;&amp;nbsp;In 2007,&amp;nbsp;&lt;em&gt;&lt;a href="https://en.wikipedia.org/wiki/Time_(Magazine)" title="Time (Magazine)"&gt;Time&lt;/a&gt;&lt;/em&gt;&amp;nbsp;magazine ranked&amp;nbsp;&lt;em&gt;War and Peace&lt;/em&gt;&amp;nbsp;third in its poll of the 10 greatest books of all time while&amp;nbsp;&lt;em&gt;&lt;a href="https://en.wikipedia.org/wiki/Anna_Karenina" title="Anna Karenina"&gt;Anna Karenina&lt;/a&gt;&lt;/em&gt;&amp;nbsp;was ranked first.&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-7"&gt;[7]&lt;/a&gt;&lt;/p&gt;
+
+&lt;p&gt;Tolstoy himself said that&amp;nbsp;&lt;em&gt;War and Peace&lt;/em&gt;&amp;nbsp;was &amp;quot;not a novel, even less is it a poem, and still less a historical chronicle&amp;quot;. Large sections, especially in the later chapters, are philosophical discussion rather than narrative.&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-wordsworth_intro-8"&gt;[8]&lt;/a&gt;He also said that the best Russian literature does not conform to standards and hence hesitated to call&amp;nbsp;&lt;em&gt;War and Peace&lt;/em&gt;&amp;nbsp;a novel. Instead, he regarded&amp;nbsp;&lt;em&gt;Anna Karenina&lt;/em&gt;&amp;nbsp;as his first true novel. According to the&amp;nbsp;&lt;em&gt;&lt;a href="https://en.wikipedia.org/wiki/Encyclop%C3%A6dia_Britannica" title="Encyclopædia Britannica"&gt;Encyclop&amp;aelig;dia Britannica&lt;/a&gt;&lt;/em&gt;, &amp;quot;no single English novel attains the universality of Leo Tolstoy&amp;#39;s&amp;nbsp;&lt;em&gt;War and Peace&lt;/em&gt;.&amp;quot;&lt;a href="https://en.wikipedia.org/wiki/War_and_Peace#cite_note-9"&gt;[9]&lt;/a&gt;&lt;/p&gt;
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780140444179
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780192833983
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780307266934
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781400079988
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781853260629
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780375760648
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780670034697
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780451523266
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780143039990
+ </dcterms:identifier>
+ <category term="Aristocracy (Social class)">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Aristocracy%20%28Social%20class%29/?order_by=popular&amp;page=0" rel="related" title="Aristocracy (Social class)" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Aristocracy (Social class) -- Russia -- Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Aristocracy%20%28Social%20class%29%20--%20Russia%20--%20Fiction/?order_by=popular&amp;page=0" rel="related" title="Aristocracy (Social class) -- Russia -- Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Campaigns">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Campaigns/?order_by=popular&amp;page=0" rel="related" title="Campaigns" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Classic">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classic/?order_by=popular&amp;page=0" rel="related" title="Classic" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Classic Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classic%20Literature/?order_by=popular&amp;page=0" rel="related" title="Classic Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Classics">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classics/?order_by=popular&amp;page=0" rel="related" title="Classics" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Continental european fiction (fictional works by one author)">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Continental%20european%20fiction%20%28fictional%20works%20by%20one%20author%29/?order_by=popular&amp;page=0" rel="related" title="Continental european fiction (fictional works by one author)" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="English fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.English%20fiction/?order_by=popular&amp;page=0" rel="related" title="English fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction, historical">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%2C%20historical/?order_by=popular&amp;page=0" rel="related" title="Fiction, historical" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction, war &amp; military">
+ </category>
+ <category term="German language books">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.German%20language%20books/?order_by=popular&amp;page=0" rel="related" title="German language books" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Historical fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Historical%20fiction/?order_by=popular&amp;page=0" rel="related" title="Historical fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="History">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.History/?order_by=popular&amp;page=0" rel="related" title="History" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Invasion of Russia, 1812">
+ </category>
+ <category term="Lending library">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Lending%20library/?order_by=popular&amp;page=0" rel="related" title="Lending library" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Long Now Manual for Civilization">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Long%20Now%20Manual%20for%20Civilization/?order_by=popular&amp;page=0" rel="related" title="Long Now Manual for Civilization" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Military campaigns">
+ </category>
+ <category term="Napoléan in fiction">
+ </category>
+ <category term="Napoleon I, Emperor of the French, 1769-1821">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Napoleon%20I%2C%20Emperor%20of%20the%20French%2C%201769-1821/?order_by=popular&amp;page=0" rel="related" title="Napoleon I, Emperor of the French, 1769-1821" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Napoleon I, Emperor of the French, 1769-1821 in fiction">
+ </category>
+ <category term="Napoleon in fiction">
+ </category>
+ <category term="Napoleonic Wars">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Napoleonic%20Wars/?order_by=popular&amp;page=0" rel="related" title="Napoleonic Wars" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Napoleonic Wars (1800-1815) fast (OCoLC)fst01032683">
+ </category>
+ <category term="Napoleonic Wars in fiction">
+ </category>
+ <category term="Napoleonic Wars, 1800-1814">
+ </category>
+ <category term="Napoleonic Wars, 1800-1814 in fiction">
+ </category>
+ <category term="Napoleonic Wars, 1800-1815">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Napoleonic%20Wars%2C%201800-1815/?order_by=popular&amp;page=0" rel="related" title="Napoleonic Wars, 1800-1815" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Napoleonic Wars, 1800-1815 -- Campaigns -- Russia -- Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Napoleonic%20Wars%2C%201800-1815%20--%20Campaigns%20--%20Russia%20--%20Fiction/?order_by=popular&amp;page=0" rel="related" title="Napoleonic Wars, 1800-1815 -- Campaigns -- Russia -- Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Napoleonic Wars, 1800-1815 in fiction">
+ </category>
+ <category term="Napoleonic wars, 1800-1815, fiction">
+ </category>
+ <category term="Open Library Staff Picks">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Open%20Library%20Staff%20Picks/?order_by=popular&amp;page=0" rel="related" title="Open Library Staff Picks" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="open_syllabus_project">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.open_syllabus_project/?order_by=popular&amp;page=0" rel="related" title="open_syllabus_project" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="PG">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.PG/?order_by=popular&amp;page=0" rel="related" title="PG" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Popular Print Disabled Books">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Popular%20Print%20Disabled%20Books/?order_by=popular&amp;page=0" rel="related" title="Popular Print Disabled Books" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Russia">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Russia/?order_by=popular&amp;page=0" rel="related" title="Russia" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Russia (federation), fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Russia%20%28federation%29%2C%20fiction/?order_by=popular&amp;page=0" rel="related" title="Russia (federation), fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Russia -- History -- Alexander I, 1801-1825 -- Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Russia%20--%20History%20--%20Alexander%20I%2C%201801-1825%20--%20Fiction/?order_by=popular&amp;page=0" rel="related" title="Russia -- History -- Alexander I, 1801-1825 -- Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Russia in fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Russia%20in%20fiction/?order_by=popular&amp;page=0" rel="related" title="Russia in fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Russian Empire">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Russian%20Empire/?order_by=popular&amp;page=0" rel="related" title="Russian Empire" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Russian literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Russian%20literature/?order_by=popular&amp;page=0" rel="related" title="Russian literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Slavic philology">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Slavic%20philology/?order_by=popular&amp;page=0" rel="related" title="Slavic philology" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Social conditions">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Social%20conditions/?order_by=popular&amp;page=0" rel="related" title="Social conditions" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Social life and customs">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Social%20life%20and%20customs/?order_by=popular&amp;page=0" rel="related" title="Social life and customs" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Soviet Union">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Soviet%20Union/?order_by=popular&amp;page=0" rel="related" title="Soviet Union" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Soviet Union  in fiction">
+ </category>
+ <category term="Soviet Union in fiction">
+ </category>
+ <category term="Soviet union, fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Soviet%20union%2C%20fiction/?order_by=popular&amp;page=0" rel="related" title="Soviet union, fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Textual Criticism">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Textual%20Criticism/?order_by=popular&amp;page=0" rel="related" title="Textual Criticism" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Translated into German">
+ </category>
+ <category term="Translations from Russian">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Translations%20from%20Russian/?order_by=popular&amp;page=0" rel="related" title="Translations from Russian" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Translations into English">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Translations%20into%20English/?order_by=popular&amp;page=0" rel="related" title="Translations into English" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Voǐna i mir">
+ </category>
+ <category term="War stories">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.War%20stories/?order_by=popular&amp;page=0" rel="related" title="War stories" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="5">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  Emma
+ </title>
+ <id>
+  https://unglue.it/api/id/work/98077/
+ </id>
+ <updated>
+  2024-07-23T01:59:14
+ </updated>
+ <link dcterms:rights="None" href="https://unglue.it/download_ebook/456864/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="text/html">
+  <opds:indirectAcquisition type="application/pdf">
+  </opds:indirectAcquisition>
+ </link>
+ <link href="https://encrypted.google.com/books?id=zGiouQAACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=5" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://encrypted.google.com/books?id=zGiouQAACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  1816-2012
+ </dcterms:issued>
+ <author>
+  <name>
+   Jane Austen
+  </name>
+ </author>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  Northanger Abbey is both a perfectly aimed literary parody and a withering satire of the commercial aspects of marriage among the English gentry at the turn of the nineteenth century. But most of all, it is the story of the initiation into life of its naïve but sweetly appealing heroine, Catherine Morland, a willing victim of the contemporary craze for Gothic literature who is determined to see herself as the heroine of a dark and thrilling romance.
+
+When Catherine is invited to Northanger Abbey, the grand though forbidding ancestral seat of her suitor, Henry Tilney, she finds herself embroiled in a real drama of misapprehension, mistreatment, and mortification, until common sense and humor—and a crucial clarification of Catherine’s financial status—puts all to right. Written in 1798 but not published until after Austen’s death in 1817, Northanger Abbey is characteristically clearheaded and strong, and infinitely subtle in its comedy.
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781404349346
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780460110242
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781593080891
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781593083342
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780451523068
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9788811582281
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9789637138515
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781856480918
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9783442078035
+ </dcterms:identifier>
+ <category term="Adoptees">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Adoptees/?order_by=popular&amp;page=0" rel="related" title="Adoptees" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Appreciation">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Appreciation/?order_by=popular&amp;page=0" rel="related" title="Appreciation" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Books and reading">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Books%20and%20reading/?order_by=popular&amp;page=0" rel="related" title="Books and reading" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Children of the rich">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Children%20of%20the%20rich/?order_by=popular&amp;page=0" rel="related" title="Children of the rich" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Classic Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classic%20Literature/?order_by=popular&amp;page=0" rel="related" title="Classic Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Country homes">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Country%20homes/?order_by=popular&amp;page=0" rel="related" title="Country homes" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Courtship">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Courtship/?order_by=popular&amp;page=0" rel="related" title="Courtship" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Cousins">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Cousins/?order_by=popular&amp;page=0" rel="related" title="Cousins" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="English Love stories">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.English%20Love%20stories/?order_by=popular&amp;page=0" rel="related" title="English Love stories" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Families">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Families/?order_by=popular&amp;page=0" rel="related" title="Families" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fathers and daughters">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fathers%20and%20daughters/?order_by=popular&amp;page=0" rel="related" title="Fathers and daughters" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Female friendship">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Female%20friendship/?order_by=popular&amp;page=0" rel="related" title="Female friendship" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Historical fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Historical%20fiction/?order_by=popular&amp;page=0" rel="related" title="Historical fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Horror tales">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Horror%20tales/?order_by=popular&amp;page=0" rel="related" title="Horror tales" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Internet Archive Wishlist">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Internet%20Archive%20Wishlist/?order_by=popular&amp;page=0" rel="related" title="Internet Archive Wishlist" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Love stories, English">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Love%20stories%2C%20English/?order_by=popular&amp;page=0" rel="related" title="Love stories, English" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Manners and customs">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Manners%20and%20customs/?order_by=popular&amp;page=0" rel="related" title="Manners and customs" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Mate selection">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Mate%20selection/?order_by=popular&amp;page=0" rel="related" title="Mate selection" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Motherless families">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Motherless%20families/?order_by=popular&amp;page=0" rel="related" title="Motherless families" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Open Library Staff Picks">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Open%20Library%20Staff%20Picks/?order_by=popular&amp;page=0" rel="related" title="Open Library Staff Picks" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Popular Print Disabled Books">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Popular%20Print%20Disabled%20Books/?order_by=popular&amp;page=0" rel="related" title="Popular Print Disabled Books" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Rejection (Psychology)">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Rejection%20%28Psychology%29/?order_by=popular&amp;page=0" rel="related" title="Rejection (Psychology)" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Ship captains">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Ship%20captains/?order_by=popular&amp;page=0" rel="related" title="Ship captains" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Sisters">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Sisters/?order_by=popular&amp;page=0" rel="related" title="Sisters" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Social classes">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Social%20classes/?order_by=popular&amp;page=0" rel="related" title="Social classes" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Social life and customs">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Social%20life%20and%20customs/?order_by=popular&amp;page=0" rel="related" title="Social life and customs" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Uncles">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Uncles/?order_by=popular&amp;page=0" rel="related" title="Uncles" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Young women">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Young%20women/?order_by=popular&amp;page=0" rel="related" title="Young women" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="3">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  Mrs. Dalloway
+ </title>
+ <id>
+  https://unglue.it/api/id/work/114244/
+ </id>
+ <updated>
+  2023-11-02T14:27:39
+ </updated>
+ <link dcterms:rights="None" href="https://unglue.it/download_ebook/416174/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="text/html">
+  <opds:indirectAcquisition type="application/epub+zip">
+  </opds:indirectAcquisition>
+ </link>
+ <link href="https://encrypted.google.com/books?id=8AvXUpD9DiQC&amp;printsec=frontcover&amp;img=1&amp;zoom=5" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://encrypted.google.com/books?id=8AvXUpD9DiQC&amp;printsec=frontcover&amp;img=1&amp;zoom=1" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  1925-2012
+ </dcterms:issued>
+ <author>
+  <name>
+   Virginia Woolf
+  </name>
+ </author>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  Virginia Woolf’s novel chronicles a day in the life of Clarissa Dalloway, a politician’s wife in 1920s London, as she prepares to host a party that evening. The narrative follows Clarissa’s thoughts (and sometimes those of people she meets) as she goes about her errands, and events in the day remind her of her youth and friendships from the past. As the book progresses characters from the past emerge, igniting old feelings and making Clarissa question the life she has created for herself.
+
+*Mrs. Dalloway* became the inspiration for Michael Cunningham’s 1998 novel *The Hours*.
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780156628709
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780151009985
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780141182490
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781853261916
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780192839701
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780199536009
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780586044469
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780140282542
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780099470458
+ </dcterms:identifier>
+ <category term="Classic Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classic%20Literature/?order_by=popular&amp;page=0" rel="related" title="Classic Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="First loves">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.First%20loves/?order_by=popular&amp;page=0" rel="related" title="First loves" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="First loves in fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.First%20loves%20in%20fiction/?order_by=popular&amp;page=0" rel="related" title="First loves in fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Literature/?order_by=popular&amp;page=0" rel="related" title="Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Long Now Manual for Civilization">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Long%20Now%20Manual%20for%20Civilization/?order_by=popular&amp;page=0" rel="related" title="Long Now Manual for Civilization" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Married women">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Married%20women/?order_by=popular&amp;page=0" rel="related" title="Married women" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Married women in fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Married%20women%20in%20fiction/?order_by=popular&amp;page=0" rel="related" title="Married women in fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Middle-aged women">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Middle-aged%20women/?order_by=popular&amp;page=0" rel="related" title="Middle-aged women" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Middle-aged women in fiction">
+ </category>
+ <category term="Parties">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Parties/?order_by=popular&amp;page=0" rel="related" title="Parties" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Parties in fiction">
+ </category>
+ <category term="Regret">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Regret/?order_by=popular&amp;page=0" rel="related" title="Regret" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Regret in fiction">
+ </category>
+ <category term="Suicide victims">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Suicide%20victims/?order_by=popular&amp;page=0" rel="related" title="Suicide victims" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Suicide victims in fiction">
+ </category>
+ <category term="Triangles (Interpersonal relations)">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Triangles%20%28Interpersonal%20relations%29/?order_by=popular&amp;page=0" rel="related" title="Triangles (Interpersonal relations)" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="4">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  War - The Afterlife Series V
+ </title>
+ <id>
+  https://unglue.it/api/id/work/137646/
+ </id>
+ <updated>
+  2014-07-20T23:15:42
+ </updated>
+ <link dcterms:rights="CC BY-NC-ND" href="https://unglue.it/download_ebook/1360/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/x-mobipocket-ebook"/>
+ <link href="https://files.unglue.it/cache/54/d2/54d2c01fdc87b717edbb368409d507ac.jpg" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://files.unglue.it/cache/fc/bf/fcbfd82c5b8af0dc7dc81a72e63aa0e5.jpg" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  2011
+ </dcterms:issued>
+ <author>
+  <name>
+   Mur Lafferty
+  </name>
+ </author>
+ <dcterms:publisher>
+  Restless Brain Media
+ </dcterms:publisher>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  &lt;p style="color: rgb(61, 78, 83); font-family: 'Lucida Grande', 'Lucida Sans Unicode', 'Lucida Sans', Arial, Helvetica, sans-serif; font-size: 13px; line-height: 16.899999618530273px;"&gt;
+	&lt;span style="color: rgb(51, 51, 51); font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 14px; line-height: 20px; background-color: rgb(252, 252, 252);"&gt;Thanks for checking out my award-nominated novella! This is fourth in a series and close to my heart. If you support this it helps me keep the lights on as I write the sixth book in the series, STONES.&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;
+	&lt;span style="color: rgb(61, 78, 83); font-family: 'Lucida Grande', 'Lucida Sans Unicode', 'Lucida Sans', Arial, Helvetica, sans-serif; font-size: 13px; line-height: 16.899999618530273px;"&gt;But what is WAR about?&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;
+	&lt;span style="color: rgb(51, 51, 51); font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 14px; line-height: 20px; background-color: rgb(252, 252, 252);"&gt;The time has come to free the captured gods of this new world and to save Heaven and Earth from the forces of Chaos. Kate and Daniel know they have a big mess to clean up, and hope that their secrets never come out. But their companions are gods, and their powers may allow them to learn how much of the troubles of the world were caused by Kate and Daniel themselves.&lt;/span&gt;&lt;/p&gt;
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781465727541
+ </dcterms:identifier>
+ <category term="American Authors">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.American%20Authors/?order_by=popular&amp;page=0" rel="related" title="American Authors" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="American Science fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.American%20Science%20fiction/?order_by=popular&amp;page=0" rel="related" title="American Science fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Eschatology">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Eschatology/?order_by=popular&amp;page=0" rel="related" title="Eschatology" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fantasy">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fantasy/?order_by=popular&amp;page=0" rel="related" title="Fantasy" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Heaven">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Heaven/?order_by=popular&amp;page=0" rel="related" title="Heaven" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Novella">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Novella/?order_by=popular&amp;page=0" rel="related" title="Novella" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="5">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  La Caduta degli Dèi
+ </title>
+ <id>
+  https://unglue.it/api/id/work/209400/
+ </id>
+ <updated>
+  2017-06-10T21:27:49
+ </updated>
+ <link dcterms:rights="CC BY-NC-ND" href="https://unglue.it/download_ebook/40817/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/x-mobipocket-ebook"/>
+ <link href="https://files.unglue.it/cache/42/28/42283bbab31bb6dc5064afea0a3160a6.jpg" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://files.unglue.it/cache/d0/95/d09536bf48f4304aadc45fd8dca60e32.jpg" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  2016
+ </dcterms:issued>
+ <author>
+  <name>
+   Nicola Bagalà
+  </name>
+ </author>
+ <dcterms:language>
+  it
+ </dcterms:language>
+ <content type="html">
+  &lt;p&gt;Quando la giovane Yuki Kashizawa si trasferisce a Londra per un dottorato, non si aspetta certo che questo sia l&amp;rsquo;inizio di un giallo in chiave fantascientifica. Alla Deverex Tower &amp;ndash; l&amp;rsquo;ultramoderno grattacielo dove allogger&amp;agrave; &amp;ndash; Yuki si imbatte nello stravagante Rupert Howards, che la coinvolge in un&amp;rsquo;indagine personale su Edwin Deverex, brillante scienziato ed ex-proprietario del palazzo, scomparso nel nulla anni prima. La principale indiziata &amp;ndash; Ayleen Marker &amp;ndash; nasconde pi&amp;ugrave; di un segreto, e la connessione tra il misterioso passato raccontato dai suoi sogni e la scomparsa di Deverex va ben oltre ci&amp;ograve; che Yuki e Rupert potrebbero mai immaginare. Le cose si complicano ulteriormente quando Rupert scopre che la tecnologia alla base delle meraviglie nascoste della Deverex Tower &amp;egrave; caduta in mani decisamente sbagliate&amp;hellip;&lt;/p&gt;
+
+&lt;p&gt;&lt;em&gt;La Caduta degli D&amp;egrave;i&lt;/em&gt;&amp;nbsp;&amp;egrave; il primo capitolo della serie di fantascienza&amp;nbsp;&lt;em&gt;La Saga di Elynx&lt;/em&gt;, e getta le fondamenta di una storia lunga e complessa che affasciner&amp;agrave; il lettore e lo condurr&amp;agrave; ai limiti della sua immaginazione. Arricchita da elementi classici della fantascienza e del genere supereroi,&amp;nbsp;&lt;em&gt;La Saga di Elynx&lt;/em&gt;&amp;nbsp;&amp;egrave; una caccia ad una verit&amp;agrave; nascosta che inizia con il curioso caso insoluto di una persona scomparsa. Ma questa &amp;egrave; solo la punta dell&amp;rsquo;iceberg&amp;hellip;&lt;/p&gt;
+ </content>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction / Science Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%20/%20Science%20Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction / Science Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction / Science Fiction / Adventure">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%20/%20Science%20Fiction%20/%20Adventure/?order_by=popular&amp;page=0" rel="related" title="Fiction / Science Fiction / Adventure" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Mystery">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Mystery/?order_by=popular&amp;page=0" rel="related" title="Mystery" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Science Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Science%20Fiction/?order_by=popular&amp;page=0" rel="related" title="Science Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Superheroes">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Superheroes/?order_by=popular&amp;page=0" rel="related" title="Superheroes" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category label="Adult/Advanced Reader" scheme="http://schema.org/typicalAgeRange" term="18-">
+ </category>
+ <schema:Rating schema:ratingValue="2">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  The Social Contract
+ </title>
+ <id>
+  https://unglue.it/api/id/work/118253/
+ </id>
+ <updated>
+  2023-07-07T17:09:03
+ </updated>
+ <link dcterms:rights="None" href="https://unglue.it/download_ebook/405399/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="text/html">
+  <opds:indirectAcquisition type="application/epub+zip">
+  </opds:indirectAcquisition>
+ </link>
+ <link href="https://encrypted.google.com/books?id=8U7BuQAACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=5" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://encrypted.google.com/books?id=8U7BuQAACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  1954-2011
+ </dcterms:issued>
+ <author>
+  <name>
+   Jean Jacques Rousseau
+  </name>
+ </author>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  *The Social Contract*, originally published as *On the Social Contract; or, Principles of Political Right* (French: *Du contrat social; ou, Principes du droit politique*), is a 1762 French-language book by the Genevan philosopher Jean-Jacques Rousseau. The book theorizes about the best way to establish a political community in the face of the problems of commercial society, which Rousseau had already identified in his *Discourse on Inequality* (1755).
+
+*The Social Contract* helped inspire political reforms or revolutions in Europe, especially in France. *The Social Contract* argued against the idea that monarchs were divinely empowered to legislate. Rousseau asserts that only the people, who are sovereign, have that all-powerful right. (Source: [Wikipedia](https://en.wikipedia.org/wiki/The_Social_Contract))
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780143037491
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780140442014
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780141018881
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780486426921
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9789568356217
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780872200685
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781853267819
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780312694463
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781453754207
+ </dcterms:identifier>
+ <category term="08.24 newer western philosophy (17-19th century)">
+ </category>
+ <category term="89.06 political philosophy">
+ </category>
+ <category term="Ciencia política">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Ciencia%20pol%C3%ADtica/?order_by=popular&amp;page=0" rel="related" title="Ciencia política" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Ciencias políticas">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Ciencias%20pol%C3%ADticas/?order_by=popular&amp;page=0" rel="related" title="Ciencias políticas" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Ciències polítiques">
+ </category>
+ <category term="Civilization">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Civilization/?order_by=popular&amp;page=0" rel="related" title="Civilization" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Classic Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Classic%20Literature/?order_by=popular&amp;page=0" rel="related" title="Classic Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Contracte social">
+ </category>
+ <category term="Contrat social">
+ </category>
+ <category term="Contrato social">
+ </category>
+ <category term="Discours sur l'origine et les fondements de l'inégalité parmi les hommes (Rousseau)">
+ </category>
+ <category term="Discours sur les sciences et les arts (Rousseau)">
+ </category>
+ <category term="Du contrat social ou Principes du droit politique (Rousseau)">
+ </category>
+ <category term="Early works to 1800">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Early%20works%20to%201800/?order_by=popular&amp;page=0" rel="related" title="Early works to 1800" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Economics">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Economics/?order_by=popular&amp;page=0" rel="related" title="Economics" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Equality">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Equality/?order_by=popular&amp;page=0" rel="related" title="Equality" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Filosofía">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Filosof%C3%ADa/?order_by=popular&amp;page=0" rel="related" title="Filosofía" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Individu en samenleving">
+ </category>
+ <category term="Liberty">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Liberty/?order_by=popular&amp;page=0" rel="related" title="Liberty" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="literary essays">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.literary%20essays/?order_by=popular&amp;page=0" rel="related" title="literary essays" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Obras anteriores a 1800">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Obras%20anteriores%20a%201800/?order_by=popular&amp;page=0" rel="related" title="Obras anteriores a 1800" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Ouvrages avant 1800">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Ouvrages%20avant%201800/?order_by=popular&amp;page=0" rel="related" title="Ouvrages avant 1800" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Peace">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Peace/?order_by=popular&amp;page=0" rel="related" title="Peace" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="philosophie politique">
+ </category>
+ <category term="Philosophy">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Philosophy/?order_by=popular&amp;page=0" rel="related" title="Philosophy" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Philosophy, French">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Philosophy%2C%20French/?order_by=popular&amp;page=0" rel="related" title="Philosophy, French" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Politica">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Politica/?order_by=popular&amp;page=0" rel="related" title="Politica" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="political">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.political/?order_by=popular&amp;page=0" rel="related" title="political" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Political and social views">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Political%20and%20social%20views/?order_by=popular&amp;page=0" rel="related" title="Political and social views" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Political Science">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Political%20Science/?order_by=popular&amp;page=0" rel="related" title="Political Science" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Political Science &amp; Theory">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Political%20Science%20%26%20Theory/?order_by=popular&amp;page=0" rel="related" title="Political Science &amp; Theory" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Political science, early works to 1800">
+ </category>
+ <category term="Political science, philosophy">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Political%20science%2C%20philosophy/?order_by=popular&amp;page=0" rel="related" title="Political science, philosophy" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Political sciene">
+ </category>
+ <category term="Political Sociology">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Political%20Sociology/?order_by=popular&amp;page=0" rel="related" title="Political Sociology" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Politics and government">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Politics%20and%20government/?order_by=popular&amp;page=0" rel="related" title="Politics and government" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Rousseau, Jean Jacques, 1712-1778">
+ </category>
+ <category term="Rousseau, Jean-Jacques, 1712-1778">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Rousseau%2C%20Jean-Jacques%2C%201712-1778/?order_by=popular&amp;page=0" rel="related" title="Rousseau, Jean-Jacques, 1712-1778" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Science politique">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Science%20politique/?order_by=popular&amp;page=0" rel="related" title="Science politique" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Social contract">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Social%20contract/?order_by=popular&amp;page=0" rel="related" title="Social contract" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Sozialvertrag">
+ </category>
+ <category term="The State">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.The%20State/?order_by=popular&amp;page=0" rel="related" title="The State" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="USA United States of America">
+ </category>
+ <schema:Rating schema:ratingValue="3">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  Accelerando
+ </title>
+ <id>
+  https://unglue.it/api/id/work/4983/
+ </id>
+ <updated>
+  2014-11-20T22:58:40
+ </updated>
+ <link dcterms:rights="CC BY-NC-ND" href="https://unglue.it/download_ebook/2436/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="application/x-mobipocket-ebook"/>
+ <link href="https://encrypted.google.com/books?id=S-SHQgAACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=5" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://encrypted.google.com/books?id=S-SHQgAACAAJ&amp;printsec=frontcover&amp;img=1&amp;zoom=1" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  2005-2015
+ </dcterms:issued>
+ <author>
+  <name>
+   Charles Stross
+  </name>
+ </author>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  His most ambitious novel to date, Accelerando is a multi-generational saga following a brilliant clan of 21st-century post-humans. The year is some time between 2010 and 2015. The recession has ended, but populations are ageing and the rate of tech change is accelerating dizzyingly. Manfred makes his living from spreading ideas around, putting people in touch with one another and leaving a spray of technologies in his wake. He lives at the cutting edge of intelligence amplification technology, but even Manfred can take on too much. And when his pet robot cat picks up some interesting information from the SETI data, his world - and the world of his descendants - is turned on its head.
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780441014156
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780441012848
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781841493893
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9781841493909
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780748124121
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9789635231355
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9786155229404
+ </dcterms:identifier>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Science Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Science%20Fiction/?order_by=popular&amp;page=0" rel="related" title="Science Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="5">
+ </schema:Rating>
+</entry><entry>
+ <title>
+  The sun also rises
+ </title>
+ <id>
+  https://unglue.it/api/id/work/5579/
+ </id>
+ <updated>
+  2022-08-22T21:32:33
+ </updated>
+ <link dcterms:rights="None" href="https://unglue.it/download_ebook/383573/?feed=opds" rel="http://opds-spec.org/acquisition/open-access" type="text/html">
+  <opds:indirectAcquisition type="application/epub+zip">
+  </opds:indirectAcquisition>
+ </link>
+ <link href="https://encrypted.google.com/books?id=ghKyLjIU4-QC&amp;printsec=frontcover&amp;img=1&amp;zoom=5" rel="http://opds-spec.org/image/thumbnail" type="image/jpeg"/>
+ <link href="https://encrypted.google.com/books?id=ghKyLjIU4-QC&amp;printsec=frontcover&amp;img=1&amp;zoom=1" rel="http://opds-spec.org/image" type="image/jpeg"/>
+ <dcterms:issued>
+  1926-2011
+ </dcterms:issued>
+ <author>
+  <name>
+   Ernest Hemingway
+  </name>
+ </author>
+ <dcterms:language>
+  en
+ </dcterms:language>
+ <content type="html">
+  Published in 1926 to explosive acclaim, The Sun Also Rises stands as perhaps the most impressive first novel ever written by an American writer. A roman à clef about a group of American and English expatriates on an excursion from Paris's Left Bank to Pamplona for the July fiesta and its climactic bull fight, a journey from the center of a civilization spiritually bankrupted by the First World War to a vital, God-haunted world in which faith and honor have yet to lose their currency, the novel captured for the generation that would come to be called "Lost" the spirit of its age, and marked Ernest Hemingway as the preeminent writer of his time.
+ </content>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780743297332
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780684800714
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780684830513
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780020518709
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780099908500
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780684182605
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780684174723
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780586044674
+ </dcterms:identifier>
+ <dcterms:identifier xsi:type="dcterms:URI">
+  urn:ISBN:9780808515722
+ </dcterms:identifier>
+ <category term="American fiction (fictional works by one author)">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.American%20fiction%20%28fictional%20works%20by%20one%20author%29/?order_by=popular&amp;page=0" rel="related" title="American fiction (fictional works by one author)" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="American literature, history and criticism">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.American%20literature%2C%20history%20and%20criticism/?order_by=popular&amp;page=0" rel="related" title="American literature, history and criticism" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="American Manuscripts">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.American%20Manuscripts/?order_by=popular&amp;page=0" rel="related" title="American Manuscripts" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Americans">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Americans/?order_by=popular&amp;page=0" rel="related" title="Americans" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Ashley Brett (Fictitious character)">
+ </category>
+ <category term="Ashley, brett (fictitious character), fiction">
+ </category>
+ <category term="Authors">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Authors/?order_by=popular&amp;page=0" rel="related" title="Authors" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Bohemianism">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Bohemianism/?order_by=popular&amp;page=0" rel="related" title="Bohemianism" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Brett Ashley (Fictitious character)">
+ </category>
+ <category term="Bullfights">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Bullfights/?order_by=popular&amp;page=0" rel="related" title="Bullfights" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Drama">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Drama/?order_by=popular&amp;page=0" rel="related" title="Drama" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="expatriation">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.expatriation/?order_by=popular&amp;page=0" rel="related" title="expatriation" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Facsimiles">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Facsimiles/?order_by=popular&amp;page=0" rel="related" title="Facsimiles" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction/?order_by=popular&amp;page=0" rel="related" title="Fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction in English">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%20in%20English/?order_by=popular&amp;page=0" rel="related" title="Fiction in English" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction, general">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%2C%20general/?order_by=popular&amp;page=0" rel="related" title="Fiction, general" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Fiction, historical">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Fiction%2C%20historical/?order_by=popular&amp;page=0" rel="related" title="Fiction, historical" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="France">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.France/?order_by=popular&amp;page=0" rel="related" title="France" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Historical fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Historical%20fiction/?order_by=popular&amp;page=0" rel="related" title="Historical fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="History">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.History/?order_by=popular&amp;page=0" rel="related" title="History" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Jealousy">
+ </category>
+ <category term="Literature">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Literature/?order_by=popular&amp;page=0" rel="related" title="Literature" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Literature, history and criticism, juvenile literature">
+ </category>
+ <category term="Lost Generation">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Lost%20Generation/?order_by=popular&amp;page=0" rel="related" title="Lost Generation" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Man-woman relationships">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Man-woman%20relationships/?order_by=popular&amp;page=0" rel="related" title="Man-woman relationships" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Manuscripts">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Manuscripts/?order_by=popular&amp;page=0" rel="related" title="Manuscripts" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="open_syllabus_project">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.open_syllabus_project/?order_by=popular&amp;page=0" rel="related" title="open_syllabus_project" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="promiscuity">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.promiscuity/?order_by=popular&amp;page=0" rel="related" title="promiscuity" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Social life and customs">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Social%20life%20and%20customs/?order_by=popular&amp;page=0" rel="related" title="Social life and customs" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Spain">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Spain/?order_by=popular&amp;page=0" rel="related" title="Spain" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Spain, fiction">
+ </category>
+ <category term="United states, fiction">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.United%20states%2C%20fiction/?order_by=popular&amp;page=0" rel="related" title="United states, fiction" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="Veterans">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.Veterans/?order_by=popular&amp;page=0" rel="related" title="Veterans" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="World War (1914-1918) fast (OCoLC)fst01180746">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.World%20War%20%281914-1918%29%20fast%20%28OCoLC%29fst01180746/?order_by=popular&amp;page=0" rel="related" title="World War (1914-1918) fast (OCoLC)fst01180746" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <category term="World War, 1914-1918">
+ </category>
+ <link href="https://unglue.it/api/opds/kw.World%20War%2C%201914-1918/?order_by=popular&amp;page=0" rel="related" title="World War, 1914-1918" type="application/atom+xml; profile=opds-catalog ;kind=acquisition; charset=utf-8"/>
+ <schema:Rating schema:ratingValue="4">
+ </schema:Rating>
+</entry></feed>
