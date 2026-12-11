@@ -38,6 +38,15 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
 
+/** A library's cover picture, through the phone's cover cache when it has one (fetched once, then shown at once and
+ *  offline). Covers already on the phone (covers/...) and anything else are used as they are. */
+let coverCaching = null;
+function coverSrc(u) {
+  if (!/^https?:\/\//i.test(u || '')) return u || '';
+  if (coverCaching === null) { try { coverCaching = !!(window.Android && Android.canCacheCovers && Android.canCacheCovers()); } catch (e) { coverCaching = false; } }
+  return coverCaching ? '/cover?u=' + encodeURIComponent(u) : u;
+}
+
 function toast(msg, ms) {
   const t = $('#toast');
   t.textContent = msg;
@@ -189,7 +198,7 @@ const App = {
     const [c1, c2] = hashColor(b.name);
     const pct = Math.round((m.progress || 0) * 100);
     const gen = `<div class="gen"><span class="type">${extOf(b.name).toUpperCase()}</span><span>${esc(m.title || prettyName(b.name))}</span><span class="type">${esc(m.author || '')}</span></div>`;
-    const inner = m.cover ? `<img src="${esc(m.cover)}" alt="" onerror="this.closest('.cover').classList.remove('has-img');this.remove()">${gen}` : gen;
+    const inner = m.cover ? `<img src="${esc(coverSrc(m.cover))}" alt="" onerror="this.closest('.cover').classList.remove('has-img');this.remove()">${gen}` : gen;
     const badge = this.state(b) === 'finished' ? '<span class="badge">✓</span>' : m.favorite ? '<span class="badge fav">★</span>' : '';
     return `<div class="cover ${m.cover ? 'has-img' : ''} ${badge ? 'badged' : ''}" style="--c1:${c1};--c2:${c2}">${inner}${badge}${pct && pct < 97 ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>`;
   },
@@ -260,7 +269,7 @@ const App = {
     $('#historyEmpty').classList.toggle('hidden', books.length > 0);
     $('#historyList').innerHTML = books.map((b) => `
       <button class="li item" data-open="${esc(b.name)}">
-        <span class="thumb">${b.meta.cover ? `<img src="${esc(b.meta.cover)}" alt="" onerror="this.remove()">` : ''}<i>${esc((b.meta.title || b.name).slice(0, 1))}</i></span>
+        <span class="thumb">${b.meta.cover ? `<img src="${esc(coverSrc(b.meta.cover))}" alt="" onerror="this.remove()">` : ''}<i>${esc((b.meta.title || b.name).slice(0, 1))}</i></span>
         <span class="row-text"><b>${esc(b.meta.title || prettyName(b.name))}</b>
           <small>${Math.round((b.meta.progress || 0) * 100)}% · ${ago(b.meta.lastRead)}${b.online ? ' · online' : ''}</small>
           <span class="mini"><i style="width:${Math.round((b.meta.progress || 0) * 100)}%"></i></span></span>

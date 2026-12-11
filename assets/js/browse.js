@@ -655,7 +655,7 @@ const Browse = {
 
   rowHtml(e, idx) {
     if (e.nav) {      // a section of the catalog: a coloured tile (its own picture when it has one)
-      return `<button class="li nav tile" data-nav="${idx}" style="--h:${this.tint(e.title)}">${e.cover ? `<img loading="lazy" src="${esc(e.cover)}" alt="" onerror="this.remove()">` : ''}<span class="tile-text"><b>${esc(e._short || e.title)}</b>${e.summary ? `<small>${esc(e.summary.slice(0, 90))}</small>` : ''}</span></button>`;
+      return `<button class="li nav tile" data-nav="${idx}" style="--h:${this.tint(e.title)}">${e.cover ? `<img loading="lazy" src="${esc(coverSrc(e.cover))}" alt="" onerror="this.remove()">` : ''}<span class="tile-text"><b>${esc(e._short || e.title)}</b>${e.summary ? `<small>${esc(e.summary.slice(0, 90))}</small>` : ''}</span></button>`;
     }
     // a book: its cover picture with the title over the bottom; without a picture, a printed-looking cover with the title and author
     const badge = this.have(e) ? '<em class="badge have">In library</em>' : (e._sourceName ? `<em class="badge">${esc(e._sourceName)}</em>` : '');
@@ -663,7 +663,7 @@ const Browse = {
     return `<button class="li gbook" data-book="${idx}" aria-label="${esc(e.title + (by ? ', ' + by : ''))}">
         <span class="cover${e.cover ? '' : ' noimg'}${badge ? ' badged' : ''}" style="--c1:hsl(${this.tint(e.title)} 38% 42%);--c2:hsl(${this.tint(e.title)} 45% 24%)">
           <span class="gen"><span class="gt">${esc(e.title.slice(0, 90))}</span><span class="ga">${esc(by.slice(0, 60))}</span></span>
-          ${e.cover ? `<img loading="lazy" src="${esc(e.cover)}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}
+          ${e.cover ? `<img loading="lazy" src="${esc(coverSrc(e.cover))}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}
           <span class="cap"><b>${esc(e.title)}</b></span>${badge}</span></button>`;
   },
 
@@ -1005,7 +1005,7 @@ const Browse = {
       <div class="bp-head">
         <span class="bp-cover cover${e.cover ? '' : ' noimg'}" style="--c1:hsl(${this.tint(e.title)} 38% 42%);--c2:hsl(${this.tint(e.title)} 45% 24%)">
           <span class="gen"><span class="gt">${esc(e.title.slice(0, 90))}</span><span class="ga">${esc((e.authors || []).join(', ').slice(0, 60))}</span></span>
-          ${e.cover ? `<img src="${esc(e.cover)}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}</span>
+          ${e.cover ? `<img src="${esc(coverSrc(e.cover))}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}</span>
         <div class="bp-title"><h3>${esc(e.title)}</h3>${(e.authors || []).length ? `<p class="bp-author">${esc(e.authors.join(', '))}</p>` : ''}${facts ? `<p class="muted bp-facts">${esc(facts)}</p>` : ''}</div>
       </div>
       <div class="actions">${buttons}</div>

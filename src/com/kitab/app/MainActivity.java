@@ -54,6 +54,10 @@ public class MainActivity extends Activity {
     WebView web;
     File booksDir;
     File coversDir;
+    File coverCache;                          // covers of books in Browse, kept so they show at once (and offline) next time
+    static final long COVER_CACHE_MAX = 150L << 20, COVER_CACHE_KEEP = 120L << 20;
+    final java.util.concurrent.ConcurrentHashMap<String, Object> coverLocks = new java.util.concurrent.ConcurrentHashMap<>();
+    final java.util.concurrent.atomic.AtomicInteger coverSaves = new java.util.concurrent.atomic.AtomicInteger();
     File scansDir;
     TextToSpeech tts;
     boolean ttsReady;
@@ -69,6 +73,9 @@ public class MainActivity extends Activity {
         booksDir.mkdirs();
         coversDir = new File(getFilesDir(), "covers");
         coversDir.mkdirs();
+        coverCache = new File(getCacheDir(), "cover-cache");
+        coverCache.mkdirs();
+        new Thread(new Runnable() { @Override public void run() { trimCoverCache(); } }).start();
         scansDir = new File(getFilesDir(), "scans");
         scansDir.mkdirs();
 
@@ -322,6 +329,72 @@ public class MainActivity extends Activity {
         pdfRenderer = null; pdfFd = null; pdfName = null;
     }
 
+    /** /cover?u=<address>: a book cover from a library, fetched once and kept on the phone (the WebView asks on a
+     *  background thread). Not an image, or not reachable: 404, and the page draws its own cover with the title. */
+    WebResourceResponse cachedCover(String u) {
+        Map<String, String> h = new HashMap<>();
+        h.put("Cache-Control", "max-age=86400");
+        try {
+            if (u == null || !(u.startsWith("https://") || u.startsWith("http://")) || u.length() > 2000) throw new Exception("bad address");
+            String name = sha1(u);
+            File f = new File(coverCache, name);
+            Object fresh = new Object(), lock = coverLocks.putIfAbsent(name, fresh);
+            if (lock == null) lock = fresh;
+            synchronized (lock) {
+                if (f.length() > 0) f.setLastModified(System.currentTimeMillis());       // used: kept longest
+                else {
+                    Http.download(u, f, 4L << 20, null);
+                    if (coverSaves.incrementAndGet() % 40 == 0) new Thread(new Runnable() { @Override public void run() { trimCoverCache(); } }).start();
+                }
+            }
+            coverLocks.remove(name);
+            String mime = imageType(f);
+            if (mime == null) { f.delete(); throw new Exception("not a picture"); }
+            return new WebResourceResponse(mime, null, 200, "OK", h, new FileInputStream(f));
+        } catch (Throwable e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** The kind of picture a file is, from its first bytes; null when it is not one. */
+    static String imageType(File f) {
+        byte[] b = new byte[64];
+        int n;
+        try (InputStream in = new FileInputStream(f)) { n = in.read(b); } catch (Exception e) { return null; }
+        if (n < 4) return null;
+        if ((b[0] & 0xff) == 0xff && (b[1] & 0xff) == 0xd8) return "image/jpeg";
+        if ((b[0] & 0xff) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') return "image/png";
+        if (b[0] == 'G' && b[1] == 'I' && b[2] == 'F') return "image/gif";
+        if (n >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') return "image/webp";
+        String head = new String(b, 0, n, java.nio.charset.StandardCharsets.ISO_8859_1).trim().toLowerCase(Locale.ROOT);
+        if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.contains("svg"))) return "image/svg+xml";
+        return null;
+    }
+
+    /** Keeps the cover cache under its limit, removing the covers used least recently. */
+    void trimCoverCache() {
+        try {
+            File[] all = coverCache.listFiles();
+            if (all == null) return;
+            long total = 0;
+            for (File f : all) total += f.length();
+            if (total <= COVER_CACHE_MAX) return;
+            java.util.Arrays.sort(all, new java.util.Comparator<File>() { @Override public int compare(File a, File b) { return Long.compare(a.lastModified(), b.lastModified()); } });
+            for (File f : all) {
+                if (total <= COVER_CACHE_KEEP) break;
+                total -= f.length();
+                f.delete();
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    static String sha1(String s) throws Exception {
+        byte[] d = MessageDigest.getInstance("SHA-1").digest(s.getBytes("UTF-8"));
+        StringBuilder sb = new StringBuilder();
+        for (byte x : d) sb.append(String.format("%02x", x));
+        return sb.toString();
+    }
+
     WebResourceResponse serve(Uri uri, Map<String, String> requestHeaders) {
         String url = uri.toString();
         if (!url.startsWith(ORIGIN)) return null;
@@ -345,6 +418,7 @@ public class MainActivity extends Activity {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
                 }
             }
+            if (path.equals("/cover")) return cachedCover(uri.getQueryParameter("u"));
             if (path.startsWith("/covers/")) {
                 File f = new File(coversDir, path.substring("/covers/".length()));
                 if (!f.getCanonicalPath().startsWith(coversDir.getCanonicalPath())) throw new Exception("bad path");
@@ -550,6 +624,10 @@ public class MainActivity extends Activity {
         /** True: PDF pages can be drawn by Android (served at /render/<book>?p=<page>&w=<pixels>). */
         @JavascriptInterface
         public boolean canRenderPdf() { return Build.VERSION.SDK_INT >= 21; }
+
+        /** True: book covers can be asked at /cover?u=<address>, and are kept on the phone. */
+        @JavascriptInterface
+        public boolean canCacheCovers() { return true; }
 
         /** This app's version number (versionCode), so the page can tell whether an update is newer. */
         @JavascriptInterface
