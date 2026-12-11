@@ -522,6 +522,7 @@ const Browse = {
   openSource(src) { return this.open(src, src.url, src.name); },
 
   async open(src, url, title) {
+    const tok = (this._openTok = {});              // Back (or opening something else) meanwhile makes this answer stale
     if (!this.stack.length) {          // a fresh source: no leftovers from the last one under the spinner
       $('#feedList').innerHTML = '';
       $('#feedTitle').textContent = title || src.name;
@@ -532,10 +533,12 @@ const Browse = {
     this.status('loading');
     try {
       const feed = await this.fillUp(await this.loadFeed(url, src), src);
+      if (this._openTok !== tok) return;
       const view = { source: src, url, feed, title: title || feed.title, scroll: 0 };
       const tabs = this.stack.length ? null : this.tabsOf(feed, src);
       if (tabs) {          // like a manga reader: the source's lists along the top, the first list's books straight away
         const first = await this.fillUp(await this.loadFeed(tabs[0].url, src), src);
+        if (this._openTok !== tok) return;
         if (!first.search || !first.search.href) first.search = feed.search;
         Object.assign(view, { url: tabs[0].url, feed: first, title: title || src.name, tabs, tab: 0 });
       }
@@ -549,6 +552,7 @@ const Browse = {
         $('#feedList').innerHTML = '';
         $('#feedMore').classList.add('hidden');
       }
+      if (this._openTok !== tok) return;
       this.status('error', e.message, () => this.open(src, url, title));
     }
   },
@@ -863,15 +867,19 @@ const Browse = {
     this.stack.push(view);
     this.renderFeed();
     if (!sources.length) return;
-    await Promise.all(view.groups.map((g) => this.searchGroup(view, g)));
+    // asked in this order (rows stay where they are): pinned libraries, then those that found books lately
+    const hits = store.get('er.hits', {}), rank = (g) => (this.pins.includes(g.src.id) ? 2e13 : 0) + (hits[g.src.id] || 0);
+    await Promise.all(view.groups.slice().sort((a, b) => rank(b) - rank(a)).map((g) => this.searchGroup(view, g)));
   },
 
   async searchGroup(view, g) {
+    const h = g.src.ext && g.src.def ? Sources.health(g.src.def.id) : null;
+    if (h && h.working === false) { g.state = 'down'; g.entries = []; this.drawGroup(view, g); return; }   // not asked: it is down today
     g.state = 'loading';
     this.drawGroup(view, g);
     // a library with several of the chosen languages is asked in each (English and Hindi: two searches)
     const langs = this.langs.length ? this.langs.filter((l) => this.speaks(g.src, l)) : [''];
-    const all = await Promise.all(langs.map((l) => this.searchCatalog(g.src, view.q, l)));
+    const all = await Promise.all(langs.map((l) => this.searchLimited(view, g.src, view.q, l)));
     const got = this.interleave(all.map((x) => x.entries || []), new Set());     // one from each language in turn
     const r = { url: (all.find((x) => x.url) || {}).url, entries: got, skipped: all.every((x) => x.skipped), error: all.every((x) => x.error || x.skipped) && all.some((x) => x.error) ? all.find((x) => x.error).error : '' };
     g.url = r.url || '';
@@ -879,8 +887,40 @@ const Browse = {
       .map((e, i) => Object.assign({}, e, { _src: g.src, _score: this.matchScore(e, view.q), _order: i }))
       .sort((x, y) => (y._score - x._score) || (x._order - y._order));
     g.state = r.skipped ? 'skipped' : r.error ? 'error' : g.entries.length ? 'done' : 'empty';
+    if (g.state === 'done') { const hits = store.get('er.hits', {}); hits[g.src.id] = Date.now(); store.set('er.hits', hits); }
     g.error = r.error || '';
     this.drawGroup(view, g);
+  },
+
+  /* Searching every library at once would open dozens of connections, and websites that several sources share
+   * (archive.org: four of them) would slow Kitab down as a flood. So: 5 searches at a time, 2 at most on one website.
+   * The same search in the same library within 5 minutes is answered from memory. */
+  searchQueue: [], searchRunning: 0, searchPerHost: {}, searchCache: new Map(),
+  hostOf(src) {
+    try { return src.ext && src.def ? (src.def.hosts || [])[0] || src.id : new URL(src.url).hostname; } catch (e) { return src.id || ''; }
+  },
+  searchLimited(view, src, q, lang) {
+    const key = src.id + '|' + q.toLowerCase() + '|' + lang;
+    const hit = this.searchCache.get(key);
+    if (hit && Date.now() - hit.at < 300e3) return Promise.resolve(hit.r);
+    return new Promise((resolve) => {
+      this.searchQueue.push({ view, host: this.hostOf(src), resolve, run: () => this.searchCatalog(src, q, lang).then((r) => { if (!r.error) this.searchCache.set(key, { at: Date.now(), r }); return r; }) });
+      this.nextSearch();
+    });
+  },
+  nextSearch() {
+    for (let i = 0; i < this.searchQueue.length && this.searchRunning < 5;) {
+      const job = this.searchQueue[i];
+      if (!this.stack.includes(job.view)) { this.searchQueue.splice(i, 1); job.resolve({ entries: [], skipped: true }); continue; }   // a search you left (See all and back keeps it)
+      if ((this.searchPerHost[job.host] || 0) >= 2) { i++; continue; }
+      this.searchQueue.splice(i, 1);
+      this.searchRunning++; this.searchPerHost[job.host] = (this.searchPerHost[job.host] || 0) + 1;
+      job.run().catch((e) => ({ entries: [], error: e.message || 'Could not search' })).then((r) => {
+        this.searchRunning--; this.searchPerHost[job.host]--;
+        job.resolve(r);
+        this.nextSearch();
+      });
+    }
   },
 
   /** The search page: a filter, then one row per library. */
@@ -902,7 +942,7 @@ const Browse = {
     const i = view.groups.indexOf(g), el = $('#feedList').querySelector(`.sgroup[data-g="${i}"]`);
     if (!el) return;
     const lang = g.src.ext && g.src.def ? (g.src.def.lang === 'multi' ? '' : (this.LANGS.find((l) => l[0] === g.src.def.lang) || [])[1] || '') : '';
-    const note = { loading: 'Searching…', done: `${g.entries.length}${g.entries.length >= 50 ? '+' : ''} found`, empty: 'No results', error: 'Did not answer this time' }[g.state] || '';
+    const note = { down: 'Not working right now', loading: 'Searching…', done: `${g.entries.length}${g.entries.length >= 50 ? '+' : ''} found`, empty: 'No results', error: 'Did not answer this time' }[g.state] || '';
     const hide = g.state === 'skipped' || (view.onlyHits && g.state !== 'done' && g.state !== 'loading');
     el.classList.toggle('hidden', hide);
     el.innerHTML = `<div class="shelf-head"><div><h3>${esc(g.src.name)}</h3><small>${esc([lang, note].filter(Boolean).join(' · '))}</small></div>
@@ -940,6 +980,7 @@ const Browse = {
   /** Back one level; false when already at the list of catalogs. */
   back() {
     if (this.sheetEntry) { this.closeSheet(); return true; }
+    this._openTok = null;                          // a library still loading will not open after this
     if (this.errorShown) {            // dismiss an error and return to what was on screen before
       this.status('done');
       this.stack.length ? this.renderFeed() : this.renderSources();
@@ -987,6 +1028,7 @@ const Browse = {
     const got = dl && (dl.pct >= 0 ? `${dl.pct}%` : dl.bytes ? `${(dl.bytes / 1048576).toFixed(1)} MB` : '');
     const buttons = dl
       ? `<button class="btn primary wide" disabled>${dl.open ? 'Opening when it arrives…' : 'Downloading…'} ${got}</button><div class="dlbar${dl.pct >= 0 ? '' : ' busy'}"><i style="width:${dl.pct >= 0 ? dl.pct : 100}%"></i></div>`
+        + (window.Android && Android.cancelDownload ? '<button class="btn wide" id="dlCancel">Cancel download</button>' : '')
       : have
         ? `<button class="btn primary wide" id="readNow">Read now</button>`
         : e.read
@@ -1026,6 +1068,8 @@ const Browse = {
     if (rf) rf.onclick = () => this.download(e, e.formats[0], true);
     const ro = $('#readOnline');
     if (ro) ro.onclick = () => { this.closeSheet(); App.openOnline(e); };
+    const dc = $('#dlCancel');
+    if (dc) dc.onclick = () => { const k = Object.keys(this.downloads).find((x) => this.downloads[x] === dl); if (k) { dc.disabled = true; dc.textContent = 'Cancelling…'; Android.cancelDownload(k); } };
     const fe = $('#findElsewhere');
     if (fe) fe.onclick = () => { this.closeSheet(); if (App.tab !== 'browse') App.showTab('browse'); this.globalSearch(e.title.replace(/\s*[(:;].*$/, '').trim() || e.title); };
     const rn = $('#readNow');
@@ -1063,7 +1107,9 @@ const Browse = {
     const id = 'd' + Date.now();
     this.downloads[id] = { entry, pct: -1, bytes: 0, open: !!open };
     this.drawSheet();
-    if (window.Android && Android.downloadBook) Android.downloadBook(id, format.url, entry.title, entry.cover || '', Opds.authFor(format.url));
+    // the file this same book was saved as before may be replaced; another book with the same title never is
+    const before = this.saved[entry.id || entry.title] || '';
+    if (window.Android && Android.downloadBook) Android.downloadBook(id, format.url, entry.title, entry.cover || '', Opds.authFor(format.url), before);
     else this.onDownloaded(id, null, 'Needs the Android app');
   },
 
@@ -1078,7 +1124,8 @@ const Browse = {
     const d = this.downloads[id];
     delete this.downloads[id];
     if (!d) return;
-    if (error) App.toast('Download failed: ' + error, 4500);
+    if (error === 'Cancelled') App.toast('Download cancelled');
+    else if (error) App.toast('Download failed: ' + error, 4500);
     else {
       this.saved[d.entry.id || d.entry.title] = name;
       store.set('er.dl', this.saved);

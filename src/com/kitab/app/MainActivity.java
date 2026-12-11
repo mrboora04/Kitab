@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     WebView web;
     File booksDir;
     File coversDir;
+    final java.util.concurrent.ConcurrentHashMap<String, Boolean> cancelledDownloads = new java.util.concurrent.ConcurrentHashMap<>();
     File coverCache;                          // covers of books in Browse, kept so they show at once (and offline) next time
     static final long COVER_CACHE_MAX = 150L << 20, COVER_CACHE_KEEP = 120L << 20;
     final java.util.concurrent.ConcurrentHashMap<String, Object> coverLocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -696,6 +697,17 @@ public class MainActivity extends Activity {
         /** Downloads an EPUB/PDF into the library. Progress: App.onDownload(id, percent); done: App.onDownloaded(id, name, error). */
         @JavascriptInterface
         public void downloadBook(final String id, final String url, final String title, final String coverUrl, final String auth) {
+            downloadBook(id, url, title, coverUrl, auth, "");
+        }
+
+        /** Stops a download; it ends with the error "Cancelled". */
+        @JavascriptInterface
+        public void cancelDownload(String id) { if (id != null) cancelledDownloads.put(id, Boolean.TRUE); }
+
+        /** replace: the file this same book was saved as before (it may be replaced); any other book of the same title
+         *  is kept, and this one is saved as "Title (2)". */
+        @JavascriptInterface
+        public void downloadBook(final String id, final String url, final String title, final String coverUrl, final String auth, final String replace) {
             new Thread(new Runnable() { public void run() {
                 String savedName = null, error = null;
                 try {
@@ -706,6 +718,7 @@ public class MainActivity extends Activity {
                     final long[] last = {0};
                     Http.Result r = Http.download(url, tmp, 300L << 20, new Http.Progress() {
                         public void onProgress(long done, long total) {
+                            if (cancelledDownloads.containsKey(id)) throw new RuntimeException("Cancelled");
                             long now = System.currentTimeMillis();
                             if (now - last[0] > 250) {
                                 last[0] = now;
@@ -718,6 +731,8 @@ public class MainActivity extends Activity {
                     String ext;
                     try { ext = Http.bookType(tmp, r); } catch (Exception bad) { tmp.delete(); throw bad; }
                     File dest = new File(booksDir, base + ext);
+                    // another book with the same title is never overwritten: "Poems (2)"
+                    for (int k = 2; dest.exists() && !dest.getName().equals(replace) && k < 1000; k++) dest = new File(booksDir, base + " (" + k + ")" + ext);
                     if (dest.exists()) dest.delete();
                     if (!tmp.renameTo(dest)) { tmp.delete(); throw new Exception("Could not save the book"); }
                     savedName = dest.getName();
@@ -729,6 +744,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     error = String.valueOf(e.getMessage());
                 }
+                cancelledDownloads.remove(id);
                 final String n = savedName, err = error;
                 runOnUiThread(new Runnable() { public void run() {
                     js("window.App && App.onDownloaded(" + JSONObject.quote(id) + "," + (n == null ? "null" : JSONObject.quote(n)) + "," + (err == null ? "null" : JSONObject.quote(err)) + ")");

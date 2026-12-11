@@ -11,7 +11,7 @@ import java.net.URL;
 
 /** Small blocking HTTP client for catalog pages and book downloads. No Android dependencies, so it is testable on a plain JVM. */
 final class Http {
-    static final String USER_AGENT = "Kitab/1.49 (https://github.com/mrboora04/Kitab; Android ebook reader)";
+    static final String USER_AGENT = "Kitab/1.50 (https://github.com/mrboora04/Kitab; Android ebook reader)";
     static final int MAX_REDIRECTS = 8;
 
     static final class Result {
@@ -80,9 +80,12 @@ final class Http {
             if (in != null) {
                 byte[] buf = new byte[8192];
                 int n;
+                long started = System.currentTimeMillis();
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
                     if (out.size() > maxBytes) throw new IOException("Response too large");
+                    // one limit for the whole answer: a server that sends a little now and then never trips the read timeout
+                    if (System.currentTimeMillis() - started > 60000) throw new IOException("The library took too long to answer");
                 }
                 in.close();
             }
@@ -125,14 +128,24 @@ final class Http {
             try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part)) {
                 byte[] buf = new byte[1 << 15];
                 int n;
+                long windowStart = System.currentTimeMillis(), windowBytes = 0;
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
                     done += n;
+                    windowBytes += n;
                     if (done > maxBytes) throw new IOException("File is too large");
                     if (progress != null) progress.onProgress(done, total);
+                    // a download that has all but stopped (under 8 KB in a minute) is given up, not waited on for ever
+                    long now = System.currentTimeMillis();
+                    if (now - windowStart > 60000) {
+                        if (windowBytes < 8192) throw new IOException("The library is sending the book too slowly. Try again later");
+                        windowStart = now; windowBytes = 0;
+                    }
                 }
             }
             if (done == 0) throw new IOException("Empty download");
+            // the connection ended before the whole file arrived: a broken book must not look downloaded
+            if (total > 0 && done < total) throw new IOException("The download was cut off before the end. Try again");
             if (dest.exists() && !dest.delete()) throw new IOException("Cannot replace existing file");
             if (!part.renameTo(dest)) throw new IOException("Cannot save file");
             return r;
