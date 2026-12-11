@@ -49,7 +49,8 @@ import java.util.Map;
  */
 public class MainActivity extends Activity {
     static final String ORIGIN = "https://appassets.androidplatform.net";
-    static final int PICK_BOOK = 1;
+    static final int PICK_BOOK = 1, SAVE_BACKUP = 2, PICK_BACKUP = 3;
+    String pendingBackup;                     // reading data waiting for the place the reader chooses to save it
 
     WebView web;
     File booksDir;
@@ -210,6 +211,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == SAVE_BACKUP || request == PICK_BACKUP) { backupResult(request, result == RESULT_OK && data != null ? data.getData() : null); return; }
         if (request != PICK_BOOK || result != RESULT_OK || data == null) return;
         final Uri uri = data.getData();
         if (uri == null) return;
@@ -224,6 +226,35 @@ public class MainActivity extends Activity {
                     toast("Could not import: " + e.getMessage());
                 }});
             }
+        }}).start();
+    }
+
+    /** Reading data saved to, or read from, a file the reader chose (More → Your reading data). */
+    void backupResult(final int request, final Uri uri) {
+        final String text = pendingBackup;
+        pendingBackup = null;
+        new Thread(new Runnable() { public void run() {
+            String js;
+            try {
+                if (uri == null) throw new Exception("cancelled");
+                if (request == SAVE_BACKUP) {
+                    if (text == null) throw new Exception("nothing to save");
+                    try (OutputStream os = getContentResolver().openOutputStream(uri, "wt")) { os.write(text.getBytes("UTF-8")); }
+                    js = "window.App && App.onBackupSaved(true)";
+                } else {
+                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        byte[] buf = new byte[1 << 15];
+                        int n;
+                        while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); if (out.size() > (40 << 20)) throw new Exception("too large"); }
+                    }
+                    js = "window.App && App.onBackupPicked(" + JSONObject.quote(new String(out.toByteArray(), "UTF-8")) + ")";
+                }
+            } catch (Exception e) {
+                js = request == SAVE_BACKUP ? "window.App && App.onBackupSaved(false)" : "window.App && App.onBackupPicked(null)";
+            }
+            final String call = js;
+            runOnUiThread(new Runnable() { public void run() { js(call); }});
         }}).start();
     }
 
@@ -558,6 +589,30 @@ public class MainActivity extends Activity {
 
     /** Methods callable from JavaScript as window.Android.* */
     class Bridge {
+        /** Asks where to save the reader's data (a file they keep), then saves it there. */
+        @JavascriptInterface
+        public void saveBackup(final String name, final String text) {
+            runOnUiThread(new Runnable() { public void run() {
+                pendingBackup = text;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try { startActivityForResult(i, SAVE_BACKUP); } catch (ActivityNotFoundException e) { pendingBackup = null; js("window.App && App.onBackupSaved(false)"); }
+            }});
+        }
+
+        /** Asks for a file of reading data saved before; App.onBackupPicked gets its text. */
+        @JavascriptInterface
+        public void pickBackup() {
+            runOnUiThread(new Runnable() { public void run() {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                try { startActivityForResult(i, PICK_BACKUP); } catch (ActivityNotFoundException e) { js("window.App && App.onBackupPicked(null)"); }
+            }});
+        }
+
         @JavascriptInterface
         public void pickBook() {
             runOnUiThread(new Runnable() { public void run() {

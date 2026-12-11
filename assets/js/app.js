@@ -34,7 +34,24 @@ const SUGGESTIONS = [
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* full or blocked */ } },
+  // Storage full: first the caches Kitab can make again (shelves, page locations, scanned text) go, and it tries once
+  // more; if it still cannot save, it says so (once in a while) instead of losing the reading data quietly.
+  set(k, v) {
+    const t = JSON.stringify(v);
+    try { localStorage.setItem(k, t); return true; } catch (e) { /* full or blocked: see below */ }
+    try {
+      Object.keys(localStorage).filter((x) => /^er\.(shelf|locs|ocr\d?)\./.test(x) && x !== k).forEach((x) => localStorage.removeItem(x));
+      localStorage.setItem(k, t);
+      return true;
+    } catch (e) {
+      const now = Date.now();
+      if (now - (store._warned || 0) > 300e3 && typeof toast === 'function') {
+        store._warned = now;
+        toast('Kitab could not save your reading data: its space on this phone is full. Export it under More → Your reading data.', 6000);
+      }
+      return false;
+    }
+  },
   del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
 
@@ -122,6 +139,8 @@ const App = {
     $$('#filters [data-f]').forEach((b) => { b.onclick = () => { this.lib.filter = b.dataset.f; this.saveLib(); this.renderLibrary(); }; });
     $$('#navbar [data-tab]').forEach((b) => { b.onclick = () => this.showTab(b.dataset.tab); });
     $('#browseAddBtn').onclick = () => this.showTab('browse');
+    $('#exportData').onclick = () => this.exportData();
+    $('#importData').onclick = () => this.importData();
     this.renderSuggestions();
   },
 
@@ -154,6 +173,49 @@ const App = {
     const meta = this.bookMeta(name);
     ['loc', 'progress', 'scanned', 'scanComplete', 'scanTotal', 'scanDone', 'scanAll', 'pdfMode', 'cover', 'coverUrl', 'finished'].forEach((k) => delete meta[k]);
     store.set(this.bookKey(name), meta);
+  },
+
+  /* ---- Your reading data: one file to keep (positions, highlights, history, library, sources, settings) ---- */
+  /** What goes in it: everything Kitab saved, but caches it can make again and saved catalog passwords. */
+  backupKeys() {
+    return Object.keys(localStorage).filter((k) => k.startsWith('er.') && !/^er\.(shelf|locs|ocr\d?)\./.test(k) && !/^er\.(auth|update|updateAt)$/.test(k));
+  },
+
+  exportData() {
+    const data = {};
+    this.backupKeys().forEach((k) => { data[k] = localStorage.getItem(k); });
+    const books = Object.keys(data).filter((k) => k.startsWith('er.book.')).length;
+    const day = new Date().toISOString().slice(0, 10);
+    const text = JSON.stringify({ kitab: 'reading-data', version: 1, exportedAt: new Date().toISOString(), books, data });
+    if (window.Android && Android.saveBackup) { this._exporting = books; Android.saveBackup(`Kitab reading data ${day}.json`, text); }
+    else toast('Saving a file works in the Kitab app');
+  },
+
+  onBackupSaved(ok) {
+    toast(ok ? `Saved: the reading data of ${this._exporting || 0} book${this._exporting === 1 ? '' : 's'}, your highlights, history and settings` : 'The reading data was not saved', 4500);
+  },
+
+  importData() {
+    if (window.Android && Android.pickBackup) Android.pickBackup();
+    else toast('Opening a file works in the Kitab app');
+  },
+
+  async onBackupPicked(text) {
+    if (text == null) return;
+    let b = null;
+    try { b = JSON.parse(text); } catch (e) { b = null; }
+    if (!b || b.kitab !== 'reading-data' || !b.data || typeof b.data !== 'object') return toast('This is not a file of Kitab reading data', 4500);
+    const keys = Object.keys(b.data).filter((k) => k.startsWith('er.') && typeof b.data[k] === 'string' && !/^er\.(auth|update|updateAt)$/.test(k));
+    const books = keys.filter((k) => k.startsWith('er.book.')).length;
+    const when = b.exportedAt ? new Date(b.exportedAt).toLocaleDateString() : 'an earlier day';
+    const ok = await this.dialog({ title: 'Bring back your reading data?', ok: 'Bring back',
+      message: `From ${when}: reading positions and highlights of ${books} book${books === 1 ? '' : 's'}, history, sources and settings. What this phone has for the same books is replaced. Book files are not in it: download or add those again.` });
+    if (!ok) return;
+    let failed = 0;
+    keys.forEach((k) => { try { localStorage.setItem(k, b.data[k]); } catch (e) { failed++; } });
+    if (failed) return toast(`${failed} item${failed === 1 ? '' : 's'} could not be brought back: the phone's space for Kitab is full`, 6000);
+    toast('Your reading data is back');
+    setTimeout(() => location.reload(), 900);
   },
 
   /** Books read online (pages from the library's website, nothing downloaded): only in History. */
