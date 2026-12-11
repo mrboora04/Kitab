@@ -1,7 +1,7 @@
 {
-  "versionCode": 57,
-  "versionName": "1.46",
-  "notes": "Easier to read and to tap (from the UI audit)",
+  "versionCode": 58,
+  "versionName": "1.47",
+  "notes": "No white Google notice pages as covers",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "40608cfdbb7a820da0ce38459ad12dc4e8da18c794149179df4e69e2e3a1a374"
+  "sha256": "f5c2f829e6a60c459f5818eb5f49b96583df144bc439256b5deb3168d192eb09"
 }
