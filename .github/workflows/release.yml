@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 50
 
       - name: Signing key from the repository secrets
         env:
@@ -43,7 +45,7 @@ jobs:
           keytool -printcert -jarfile dist/Kitab.apk | grep -m1 SHA256
 
       - name: Write update.json
-        run: python3 tools/write_update.py "$(git log -1 --pretty=%s)"
+        run: python3 tools/write_update.py "$(git log -1 --pretty=%s -- AndroidManifest.xml)"   # notes from the version bump, not a later commit
 
       - name: Remove the key from the build machine
         if: always()
@@ -56,4 +58,5 @@ jobs:
           git add dist/Kitab.apk update.json
           if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
           git commit -m "Publish Kitab $(python3 -c "import json;print(json.load(open('update.json'))['versionName'])") [skip ci]"
+          git pull --rebase --quiet   # a commit may have landed on main while this built
           git push
