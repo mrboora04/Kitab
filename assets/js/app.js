@@ -673,7 +673,8 @@ const App = {
     $('#keepBtn').onclick = () => this.keepOnline();
     $('#prevBtn').onclick = () => this.turn(-1);
     $('#nextBtn').onclick = () => this.turn(1);
-    $('#settingsBtn').onclick = () => this.openPanel('#settingsPanel');
+    $('#settingsBtn').onclick = () => { this.settingsTab('page'); this.openPanel('#settingsPanel'); };
+    $$('#settingsPanel [data-stab]').forEach((b) => { b.onclick = () => this.settingsTab(b.dataset.stab); });
     $('#tocBtn').onclick = () => { this.renderToc(); this.drawerTab('toc'); this.openPanel('#tocPanel'); };
     $('#findBtn').onclick = () => this.openFind();
     $('#findForm').onsubmit = (e) => { e.preventDefault(); $('#findQuery').blur(); this.find($('#findQuery').value, true); };
@@ -716,6 +717,14 @@ const App = {
     if (!(this.reader instanceof PdfPageReader)) return;
     this.reader.setZoom(this.reader.zoom + d);
     $('#zoomLabel').textContent = Math.round(this.reader.zoom * 100) + '%';
+  },
+
+  /** Aa has two tabs: Page (the same for every book) and Text (what this kind of book can change). */
+  settingsTab(name) {
+    if (document.body.classList.contains('is-online')) name = 'page';   // a book read online is photos of pages: nothing in Text applies yet
+    $$('#settingsPanel [data-stab]').forEach((b) => { const on = b.dataset.stab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $$('#settingsPanel [data-stab-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.stabPane !== name));
+    $('#settingsPanel').scrollTop = 0;
   },
 
   panelOpen() { return !!document.querySelector('.drawer.open, .sheet.open'); },

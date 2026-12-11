@@ -87,7 +87,7 @@
   </div>
 
   <div id="pane-more" class="pane hidden">
-    <header class="lib-head"><div><h1>Make it yours</h1><p class="muted">Look, eye care and privacy</p></div></header>
+    <header class="lib-head"><div><h1>Make it yours</h1><p class="muted">Look, reading, eye care and privacy</p></div></header>
 
     <section class="more-card">
       <h3>Look</h3>
@@ -105,6 +105,15 @@
           <button data-theme="mint" title="Mint">Aa</button><button data-theme="dusk" title="Dusk">Aa</button>
           <button data-theme="night" title="Night">Aa</button>
         </div></div>
+    </section>
+
+    <section class="more-card" id="readingCard">
+      <h3>Reading</h3>
+      <div class="set-row"><label>Tap screen edges to turn pages</label><input type="checkbox" class="switch" data-setting="tapZones"></div>
+      <div class="set-row"><label>Volume keys turn pages</label><input type="checkbox" class="switch" data-setting="volumeKeys"></div>
+      <div class="set-row"><label>Keep screen on while reading</label><input type="checkbox" class="switch" data-setting="keepAwake"></div>
+      <div class="set-row"><label>Full screen while reading</label><input type="checkbox" class="switch" data-setting="fullscreen"></div>
+      <p class="hint">These apply to every book. Theme, light, layout and text are in the reader (Aa), where you see them change.</p>
     </section>
 
     <section class="more-card">
@@ -135,7 +144,7 @@
       <p class="hint">No ads, no account, no tracking. Kitab doesn’t host or store any books: sources look them up on free libraries, and a book is downloaded straight from there. The internet is used only when you browse or search, and your books and notes never leave your phone.</p>
     </section>
 
-    <p class="fineprint center">Kitab 1.51 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
+    <p class="fineprint center">Kitab 1.52 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
   </div>
 
   <nav id="navbar">
@@ -227,16 +236,8 @@
   <!-- Settings -->
   <aside id="settingsPanel" class="sheet">
     <div class="sheet-grip"></div>
-    <div class="tools">
-      <div class="tool listen">
-        <button id="ttsBtn"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>Listen</button>
-        <label class="speed" aria-label="Reading speed"><small>Slower</small><input type="range" min="0.5" max="2" step="0.1" data-setting="ttsRate"><small>Faster</small><b id="ttsRateLbl">1.0×</b></label>
-      </div>
-    </div>
-    <div class="set-row pdf-only pdf-page-only">
-      <label>Zoom</label>
-      <div class="stepper"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div>
-    </div>
+    <div class="btabs set-tabs" role="tablist"><button data-stab="page" class="on" role="tab">Page</button><button data-stab="text" role="tab">Text</button></div>
+    <div class="stab" data-stab-pane="page">
     <div class="set-row">
       <label>Theme</label>
       <div class="swatches" id="themeSwatches">
@@ -247,7 +248,35 @@
         <button data-theme="night" title="Night">Aa</button>
       </div>
     </div>
-
+    <div class="set-row">
+      <label>Layout</label>
+      <div class="seg" data-setting="flow"><button data-v="paged">Pages</button><button data-v="scroll">Scroll</button></div>
+    </div>
+    <div class="set-row">
+      <label>Brightness</label>
+      <input type="range" min="0.02" max="1" step="0.02" data-setting="brightness">
+      <button class="chip" id="autoBright">Auto</button>
+    </div>
+    <div class="set-row">
+      <label>Warm light</label>
+      <input type="range" min="0" max="0.5" step="0.05" data-setting="warmth">
+    </div>
+    <div class="tools">
+      <div class="tool listen">
+        <button id="ttsBtn"><span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>Listen</button>
+        <label class="speed" aria-label="Reading speed"><small>Slower</small><input type="range" min="0.5" max="2" step="0.1" data-setting="ttsRate"><small>Faster</small><b id="ttsRateLbl">1.0×</b></label>
+      </div>
+    </div>
+      <details class="more-set">
+        <summary class="set-row"><span class="lbl">Page turning, screen</span><span class="muted">Every book</span><span class="chev">›</span></summary>
+        <div class="set-row"><label>Tap screen edges to turn pages</label><input type="checkbox" class="switch" data-setting="tapZones"></div>
+        <div class="set-row"><label>Volume keys turn pages</label><input type="checkbox" class="switch" data-setting="volumeKeys"></div>
+        <div class="set-row"><label>Keep screen on</label><input type="checkbox" class="switch" data-setting="keepAwake"></div>
+        <div class="set-row"><label>Full screen</label><input type="checkbox" class="switch" data-setting="fullscreen"></div>
+        <p class="hint">These are the same for every book. They are also in More › Reading.</p>
+      </details>
+    </div>
+    <div class="stab hidden" data-stab-pane="text">
     <div class="set-group text-only">
       <div class="set-row">
         <label>Text size</label>
@@ -275,14 +304,13 @@
         <label>Page border</label>
         <input type="checkbox" class="switch" data-setting="frame">
       </div>
+      <p id="textPreview" class="text-preview" aria-hidden="true">The rain had stopped by the time she reached the last chapter, and the street outside was quiet enough to hear the pages turn.</p>
     </div>
-
-    <div class="set-row">
-      <label>Layout</label>
-      <div class="seg" data-setting="flow"><button data-v="paged">Pages</button><button data-v="scroll">Scroll</button></div>
-    </div>
-
     <div class="set-group pdf-only">
+    <div class="set-row pdf-page-only">
+      <label>Zoom</label>
+      <div class="stepper"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div>
+    </div>
       <div class="set-row">
         <label>PDF view</label>
         <div class="seg" data-setting="pdfMode"><button data-v="page">Original</button><button data-v="reflow">Text only</button></div>
@@ -294,20 +322,7 @@
         <input type="checkbox" class="switch" data-setting="pdfTrim">
       </div>
     </div>
-
-    <div class="set-row">
-      <label>Brightness</label>
-      <input type="range" min="0.02" max="1" step="0.02" data-setting="brightness">
-      <button class="chip" id="autoBright">Auto</button>
     </div>
-    <div class="set-row">
-      <label>Warm light</label>
-      <input type="range" min="0" max="0.5" step="0.05" data-setting="warmth">
-    </div>
-        <div class="set-row"><label>Tap screen edges to turn pages</label><input type="checkbox" class="switch" data-setting="tapZones"></div>
-    <div class="set-row"><label>Volume keys turn pages</label><input type="checkbox" class="switch" data-setting="volumeKeys"></div>
-    <div class="set-row"><label>Keep screen on</label><input type="checkbox" class="switch" data-setting="keepAwake"></div>
-    <div class="set-row"><label>Full screen</label><input type="checkbox" class="switch" data-setting="fullscreen"></div>
   </aside>
   <div id="scrim" class="scrim"></div>
 </section>

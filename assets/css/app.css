@@ -852,3 +852,18 @@ body:not(.funky) .book .more::before { inset: -9px -7px; }
 
 /* More, Your reading data: Export and Import side by side */
 #exportData, #importData { flex: 1; }
+
+/* Aa: Page and Text tabs */
+.set-tabs { margin: 0 0 4px; }
+body.is-online .set-tabs { display: none; }
+.more-set > summary { list-style: none; cursor: pointer; }
+.more-set > summary > .lbl { font-size: 14px; }
+body:not(.funky) .more-set > summary > .lbl { font-size: 15px; }
+.more-set > summary::-webkit-details-marker { display: none; }
+.more-set > summary > .muted { margin-left: auto; font-size: 13px; }
+.more-set > summary .chev { color: var(--muted); transition: transform .2s; }
+.more-set[open] > summary .chev { transform: rotate(90deg); }
+.more-set > .set-row > label { width: auto; flex: 1 1 auto; }
+.text-preview { font-family: var(--rd-font); font-size: var(--rd-size); line-height: var(--rd-lh); color: var(--fg); background: var(--bg);
+  padding: 12px min(var(--rd-margin), 14%); max-width: var(--rd-maxw); margin: 12px auto 4px; border-radius: 10px; border: 1px solid var(--line); }
+body.frame-on .text-preview { outline: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); outline-offset: -7px; }
