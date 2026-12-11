@@ -231,6 +231,7 @@ const Sources = {
   val(spec, ctx) {
     if (spec == null) return '';
     if (typeof spec === 'object' && spec.unless && this.matches(spec.unless, ctx)) return '';   // e.g. no cover for Google's scans
+    if (typeof spec === 'object' && spec.path && !spec.tpl) { const v = this.pick(ctx, spec.path); return v == null ? '' : v; }   // { path, unless }
     if (typeof spec === 'object' && spec.tpl) {
       let missing = false;
       const s = spec.tpl.replace(/\{([^}]+)\}/g, (m, p) => {
@@ -402,6 +403,14 @@ const Sources = {
   },
 
   /** Library subjects as short tags: "England -- Fiction" → England, Fiction; no repeats, no long ones, at most 16. */
+  /** Library paperwork is not a description: Google's upload note becomes one short line. */
+  tidySummary(s) {
+    return String(s || '')
+      .replace(/Book digiti[sz]ed by Google from the library of (.+?) and uploaded to the Internet Archive by user [\w-]+\.?/gi, 'Scanned by Google from the library of $1.')
+      .replace(/\s*\b(uploaded|digiti[sz]ed) (to the Internet Archive )?by user [\w-]+\.?/gi, '')
+      .replace(/\.\s*,\s*/g, '. ').replace(/\s+/g, ' ').trim();
+  },
+
   tidyTags(values) {
     const out = [], seen = new Set();
     const walk = (v) => {
@@ -451,7 +460,7 @@ const Sources = {
     const idv = this.val(map.id, it);
     const e = {
       id: this.entryId(def, idv || title), title, authors: [].concat(this.val(map.authors, it) || []).map((a) => this.plain(a)).filter(Boolean),
-      summary: this.plain(this.val(map.summary, it)), note: '', cover: '', formats: [],
+      summary: this.tidySummary(this.plain(this.val(map.summary, it))), note: '', cover: '', formats: [],
     };
     const cover = this.val(map.cover, it);
     if (this.coverOk(def, cover)) e.cover = cover;
@@ -485,7 +494,7 @@ const Sources = {
     const r = await this.fetch(def, this.val({ tpl: d.url }, it));
     let body;
     try { body = JSON.parse(r.body); } catch (e) { throw new Error('The site did not answer with data Kitab can read'); }
-    const out = { summary: this.plain(this.pick(body, d.summary)), formats: [], read: '' };
+    const out = { summary: this.tidySummary(this.plain(this.pick(body, d.summary))), formats: [], read: '' };
     const read = d.read ? this.val(d.read, Object.assign({}, it, body)) : '';
     if (read && this.hostOk(def, String(read))) out.read = String(read);
     if (d.formats) {

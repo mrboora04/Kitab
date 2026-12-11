@@ -1799,6 +1799,8 @@ class ScanOnlineReader {
     // an Internet Archive book can show any page straight away, before its page list is ready
     const m = /^https:\/\/iiif\.archive\.org\/iiif\/(?:3\/)?([^/]+)\/manifest\.json$/.exec(this.url);
     this.ia = m ? decodeURIComponent(m[1]) : '';
+    // a book Google scanned begins with Google's usage notice: open on the book itself
+    if (!(loc && loc.page) && /goog$/.test(this.ia)) this.n = 2;
     if (this.ia) {
       this.show();
       this.listing = this.loadList().catch(() => null);
@@ -1870,9 +1872,7 @@ class ScanOnlineReader {
     const dpr = window.devicePixelRatio || 1;
     box.innerHTML = `<div class="so-wait"><div class="spinner"></div></div><img alt="" draggable="false"><div class="so-text"></div>`;
     const img = box.querySelector('img');
-    img.onload = () => box.classList.add('loaded');
-    img.onerror = () => { box.querySelector('.so-wait').innerHTML = '<p>This page did not load. Check your internet connection, then turn the page again.</p>'; };
-    img.src = this.imageUrl(p, p.w * scale * dpr);
+    this.loadPage(box, img, this.imageUrl(p, p.w * scale * dpr));
     this.wrap.innerHTML = '';
     this.wrap.appendChild(box);
     this.cur = box;
@@ -1915,10 +1915,27 @@ class ScanOnlineReader {
     if (box._filled) return;
     box._filled = true;
     const p = this.pages[box._n - 1], img = box.querySelector('img');
-    img.onload = () => box.classList.add('loaded');
-    img.onerror = () => { box.querySelector('.so-wait').innerHTML = '<p>This page did not load. Check your internet connection.</p>'; box._filled = false; };
-    img.src = this.imageUrl(p, box._w);
+    this.loadPage(box, img, this.imageUrl(p, box._w));
     this.layWords(box._n, box, box._scale);
+  }
+
+  /** A page picture: a library that is slow or busy often answers on the next try, so a page that fails is asked
+   *  again twice (after 1.5 and 4 seconds) before it says so; then a tap on the page tries once more. */
+  loadPage(box, img, url, tries = 0) {
+    img.onload = () => box.classList.add('loaded');
+    img.onerror = () => {
+      if (!box.isConnected) return;
+      if (tries < 2) { setTimeout(() => { if (box.isConnected) this.loadPage(box, img, url, tries + 1); }, tries ? 4000 : 1500); return; }
+      const wait = box.querySelector('.so-wait');
+      wait.innerHTML = '<p>This page did not load.<br><button class="btn so-retry">Try again</button></p>';
+      wait.querySelector('.so-retry').onclick = (e) => {
+        e.stopPropagation();
+        wait.innerHTML = '<div class="spinner"></div>';
+        this.loadPage(box, img, url, 2);
+      };
+    };
+    img.removeAttribute('src');
+    img.src = url;
   }
 
   /** Scrolling: the page at the top third of the screen is the page you are on. */

@@ -846,3 +846,6 @@ body .sheet.bookpage { border-radius: 0; box-shadow: none; }
 /* The ⋮ on a book: the dot stays small, the place you can tap is finger-sized (44 px) */
 .book .more::before { content: ""; position: absolute; inset: -8px; }
 body:not(.funky) .book .more::before { inset: -9px -7px; }
+
+/* a page that did not load: its message and Try again sit above the page's (empty) text layer */
+.so-page:not(.loaded) .so-wait { z-index: 2; }
