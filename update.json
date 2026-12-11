@@ -1,7 +1,7 @@
 {
-  "versionCode": 59,
-  "versionName": "1.48",
-  "notes": "A cover seen once shows at once, and offline",
+  "versionCode": 60,
+  "versionName": "1.49",
+  "notes": "Tidier scanned books; pages that fail try again",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "983d4e20501ec5551445e3084fec20592aec951a39613b28e30e64bab5656a24"
+  "sha256": "26285f68b0595c6f568b0e82ab37435d725a56c68f47486d53f7339513c9e7cd"
 }
