@@ -1,7 +1,7 @@
 {
-  "versionCode": 60,
-  "versionName": "1.49",
-  "notes": "Tidier scanned books; pages that fail try again",
+  "versionCode": 61,
+  "versionName": "1.50",
+  "notes": "Fixes from the backend audit",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "26285f68b0595c6f568b0e82ab37435d725a56c68f47486d53f7339513c9e7cd"
+  "sha256": "b0e50d8e7f17c3d62724c576dd1e894d52873dcaf5aca6f1028fce40ff1131fa"
 }
