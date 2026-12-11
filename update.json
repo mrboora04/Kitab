@@ -1,7 +1,7 @@
 {
-  "versionCode": 61,
-  "versionName": "1.50",
-  "notes": "Fixes from the backend audit",
+  "versionCode": 62,
+  "versionName": "1.51",
+  "notes": "Your reading data is safe (from the second audit)",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "b0e50d8e7f17c3d62724c576dd1e894d52873dcaf5aca6f1028fce40ff1131fa"
+  "sha256": "a2c937ee80fd9824e835a8711a27f417dfa0bed2b3a51f6b2949d7c1145d576e"
 }
