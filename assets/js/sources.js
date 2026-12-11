@@ -217,9 +217,20 @@ const Sources = {
     return many ? cur : cur[0];
   },
 
+  /** "unless": { "identifier": "*goog" }: true when a field ends with ("*x"), starts with ("x*") or has ("x") the text. */
+  matches(cond, ctx) {
+    return Object.entries(cond || {}).some(([path, want]) => {
+      if (typeof want !== 'string' || !want) return false;
+      const v = this.pick(ctx, path), vals = (Array.isArray(v) ? v : [v]).map((x) => String(x == null ? '' : x).toLowerCase());
+      const w = want.toLowerCase();
+      return vals.some((x) => (w.startsWith('*') ? x.endsWith(w.slice(1)) : w.endsWith('*') ? x.startsWith(w.slice(0, -1)) : x.includes(w)));
+    });
+  },
+
   /** A value from a path ("title") or a template ({ tpl: "https://x/{id}.epub" }); '' when something it needs is missing. */
   val(spec, ctx) {
     if (spec == null) return '';
+    if (typeof spec === 'object' && spec.unless && this.matches(spec.unless, ctx)) return '';   // e.g. no cover for Google's scans
     if (typeof spec === 'object' && spec.tpl) {
       let missing = false;
       const s = spec.tpl.replace(/\{([^}]+)\}/g, (m, p) => {
