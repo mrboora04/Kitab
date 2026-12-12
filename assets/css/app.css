@@ -1,7 +1,7 @@
 /* ---------- Themes ---------- */
-body[data-theme="paper"] { --bg:#fbf8f2; --fg:#24211c; --muted:#6f6659; --panel:#ffffff; --line:rgba(0,0,0,.09); --accent:#c45c34; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:normal; }
+body[data-theme="paper"] { --bg:#fbf8f2; --fg:#24211c; --muted:#6f6659; --panel:#ffffff; --line:rgba(0,0,0,.09); --accent:#a44d2b; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:normal; }
 body[data-theme="sepia"] { --bg:#f1e6cf; --fg:#4a3926; --muted:#75604a; --panel:#f8efdc; --line:rgba(74,57,38,.14); --accent:#a0522d; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
-body[data-theme="mint"]  { --bg:#e2eddd; --fg:#203020; --muted:#566a53; --panel:#eef5eb; --line:rgba(32,48,32,.12); --accent:#3c7a48; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
+body[data-theme="mint"]  { --bg:#e2eddd; --fg:#203020; --muted:#566a53; --panel:#eef5eb; --line:rgba(32,48,32,.12); --accent:#387243; --accent-fg:#fff; --pdf-filter:none; --pdf-blend:multiply; }
 body[data-theme="dusk"]  { --bg:#2a2b2f; --fg:#d9d4ca; --muted:#97928a; --panel:#35363b; --line:rgba(255,255,255,.1); --accent:#e8a173; --accent-fg:#1b1b1b; --pdf-filter:invert(.86) hue-rotate(180deg); --pdf-blend:normal; }
 body[data-theme="night"] { --bg:#000000; --fg:#b9b2a6; --muted:#7c766d; --panel:#151515; --line:rgba(255,255,255,.1); --accent:#e8a173; --accent-fg:#111; --pdf-filter:invert(1) hue-rotate(180deg) brightness(.8); --pdf-blend:normal; }
 
@@ -306,9 +306,9 @@ body.frame-on .page-frame .tv-wrap.paged { border-radius: 4px; }
 
 
 /* ---------- Accent colours (More → Colour) ---------- */
-body[data-accent="ocean"]  { --accent: #2c79b0; } body[data-accent="forest"] { --accent: #3c7a48; }
-body[data-accent="grape"]  { --accent: #7b4fb5; } body[data-accent="rose"]   { --accent: #d1477a; }
-body[data-accent="sunny"]  { --accent: #a8740a; }
+body[data-accent="ocean"]  { --accent: #276b9c; } body[data-accent="forest"] { --accent: #387243; }
+body[data-accent="grape"]  { --accent: #7b4fb5; } body[data-accent="rose"]   { --accent: #af3b66; }
+body[data-accent="sunny"]  { --accent: #885d08; }
 body[data-theme="dusk"][data-accent="ocean"], body[data-theme="night"][data-accent="ocean"]   { --accent: #6fb3e3; }
 body[data-theme="dusk"][data-accent="forest"], body[data-theme="night"][data-accent="forest"] { --accent: #7cc48a; }
 body[data-theme="dusk"][data-accent="grape"], body[data-theme="night"][data-accent="grape"]   { --accent: #b79af0; }
@@ -867,3 +867,9 @@ body:not(.funky) .more-set > summary > .lbl { font-size: 15px; }
 .text-preview { font-family: var(--rd-font); font-size: var(--rd-size); line-height: var(--rd-lh); color: var(--fg); background: var(--bg);
   padding: 12px min(var(--rd-margin), 14%); max-width: var(--rd-maxw); margin: 12px auto 4px; border-radius: 10px; border: 1px solid var(--line); }
 body.frame-on .text-preview { outline: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); outline-offset: -7px; }
+
+/* Tap areas of at least 44-48px; the visible part can stay small */
+.chip { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.seg button { min-height: 42px; }
+.swatches button, .accents button { position: relative; }
+.swatches button::after, .accents button::after { content: ""; position: absolute; inset: -6px; }

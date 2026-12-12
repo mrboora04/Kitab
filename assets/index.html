@@ -23,7 +23,7 @@
       </div>
     </header>
     <div id="updateBar" class="update-bar hidden" role="status"></div>
-    <div id="libSearch" class="search hidden"><input id="libQuery" type="search" placeholder="Search title or author" autocomplete="off"></div>
+    <div id="libSearch" class="search hidden"><input id="libQuery" aria-label="Search your books" type="search" placeholder="Search title or author" autocomplete="off"></div>
     <div id="filters" class="chips hidden">
       <button class="chip" data-f="all">All <i></i></button>
       <button class="chip" data-f="reading">Reading <i></i></button>
@@ -46,7 +46,7 @@
   <div id="pane-browse" class="pane hidden">
     <div id="sourceView">
       <header class="lib-head"><div><h1>Browse</h1><p class="muted">Free books from libraries around the web</p></div></header>
-      <form id="globalSearch" class="search"><input id="globalQuery" type="search" placeholder="Search all free books" autocomplete="off"></form>
+      <form id="globalSearch" class="search"><input id="globalQuery" aria-label="Search all free books" type="search" placeholder="Search all free books" autocomplete="off"></form>
       <button class="langpick" type="button"></button>
       <div class="btabs" role="tablist"><button role="tab" data-btab="shelves">Shelves</button><button role="tab" data-btab="sources">Sources</button></div>
       <div id="btabShelves"><div id="shelves"></div></div>
@@ -73,7 +73,7 @@
         <button class="icon" id="feedBack" aria-label="Back">←</button>
         <h2 id="feedTitle"></h2>
       </header>
-      <form id="feedSearch" class="search hidden"><input id="feedQuery" type="search" placeholder="Search" autocomplete="off"></form>
+      <form id="feedSearch" class="search hidden"><input id="feedQuery" aria-label="Search this library" type="search" placeholder="Search" autocomplete="off"></form>
       <div id="feedTabs" class="chips tabs hidden" aria-label="Lists"></div>
       <div id="feedStatus" class="status-box hidden"></div>
       <div class="feed-scroll"><div id="feedList"></div><p><button class="btn wide hidden" id="feedMore">Load more</button></p></div>
@@ -144,7 +144,7 @@
       <p class="hint">No ads, no account, no tracking. Kitab doesn’t host or store any books: sources look them up on free libraries, and a book is downloaded straight from there. The internet is used only when you browse or search, and your books and notes never leave your phone.</p>
     </section>
 
-    <p class="fineprint center">Kitab 1.52 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
+    <p class="fineprint center">Kitab 1.53 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
   </div>
 
   <nav id="navbar">
@@ -185,7 +185,7 @@
     <h3 id="dlgTitle"></h3>
     <p id="dlgMsg" class="muted"></p>
     <input id="dlgInput" type="url" class="hidden" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <input id="dlgPass" type="password" class="hidden" placeholder="Password" autocomplete="off">
+    <input id="dlgPass" aria-label="Password" type="password" class="hidden" placeholder="Password" autocomplete="off">
     <div id="dlgExtra"></div>
     <div class="dialog-actions"><button class="btn" id="dlgCancel">Cancel</button><button class="btn primary" id="dlgOk">OK</button></div>
   </div>
@@ -238,6 +238,14 @@
     <div class="sheet-grip"></div>
     <div class="btabs set-tabs" role="tablist"><button data-stab="page" class="on" role="tab">Page</button><button data-stab="text" role="tab">Text</button></div>
     <div class="stab" data-stab-pane="page">
+    <div class="set-group pdf-only">
+        <div class="set-row">
+          <label>View</label>
+          <div class="seg" data-setting="pdfMode"><button data-v="page">Original pages</button><button data-v="reflow">Text only</button></div>
+        </div>
+        <p id="scanState" class="scan-state hidden"></p>
+        <p class="hint">“Text only” turns the pages into text you can resize, like an ebook. For a scanned book Kitab reads every page in the background while you read the original; the button lights up when the whole book is ready.</p>
+    </div>
     <div class="set-row">
       <label>Theme</label>
       <div class="swatches" id="themeSwatches">
@@ -311,12 +319,6 @@
       <label>Zoom</label>
       <div class="stepper"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div>
     </div>
-      <div class="set-row">
-        <label>PDF view</label>
-        <div class="seg" data-setting="pdfMode"><button data-v="page">Original</button><button data-v="reflow">Text only</button></div>
-      </div>
-      <p id="scanState" class="scan-state hidden"></p>
-      <p class="hint">“Text only” turns the pages into text you can resize, like an ebook. For a scanned book Kitab reads every page in the background while you read the original; the button lights up when the whole book is ready.</p>
       <div class="set-row pdf-page-only">
         <label>Trim white margins</label>
         <input type="checkbox" class="switch" data-setting="pdfTrim">
@@ -338,7 +340,7 @@
   <div class="lk-head"><b id="lkTitle"></b><button id="lkClose" aria-label="Close">✕</button></div>
   <div id="lkBody" class="lk-body"></div>
 </div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="lib/jszip.min.js"></script>
 <script src="lib/epub.min.js"></script>

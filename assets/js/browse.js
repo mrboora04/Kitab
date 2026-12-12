@@ -592,7 +592,7 @@ const Browse = {
     const bar = $('#feedTabs');
     bar.classList.toggle('hidden', !view.tabs);
     if (!view.tabs) return;
-    bar.innerHTML = view.tabs.map((t, i) => `<button class="chip${i === view.tab ? ' on' : ''}" data-tab="${i}">${esc(t.label)}</button>`).join('');
+    bar.innerHTML = view.tabs.map((t, i) => `<button class="chip${i === view.tab ? ' on' : ''}" data-tab="${i}" aria-pressed="${i === view.tab}">${esc(t.label)}</button>`).join('');
     $$('#feedTabs [data-tab]').forEach((b) => { b.onclick = () => this.switchTab(Number(b.dataset.tab)); });
     const on = bar.querySelector('.on');
     if (on) bar.scrollLeft = Math.max(0, on.offsetLeft - 16);
@@ -664,7 +664,10 @@ const Browse = {
     // a book: its cover picture with the title over the bottom; without a picture, a printed-looking cover with the title and author
     const badge = this.have(e) ? '<em class="badge have">In library</em>' : (e._sourceName ? `<em class="badge">${esc(e._sourceName)}</em>` : '');
     const by = (e.authors || []).join(', ') || e.note || '';
-    return `<button class="li gbook" data-book="${idx}" aria-label="${esc(e.title + (by ? ', ' + by : ''))}">
+    // the book's language, so TalkBack reads a Hindi or Punjabi title in that language
+    const lg = e.lang || (e._src && e._src.def && e._src.def.lang) || '';
+    const langAttr = /^[a-z]{2,3}$/.test(lg) ? ` lang="${lg}"` : '';
+    return `<button class="li gbook" data-book="${idx}"${langAttr} aria-label="${esc(e.title + (by ? ', ' + by : ''))}">
         <span class="cover${e.cover ? '' : ' noimg'}${badge ? ' badged' : ''}" style="--c1:hsl(${this.tint(e.title)} 38% 42%);--c2:hsl(${this.tint(e.title)} 45% 24%)">
           <span class="gen"><span class="gt">${esc(e.title.slice(0, 90))}</span><span class="ga">${esc(by.slice(0, 60))}</span></span>
           ${e.cover ? `<img loading="lazy" src="${esc(coverSrc(e.cover))}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}

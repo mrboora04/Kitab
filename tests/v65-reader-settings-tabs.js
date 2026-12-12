@@ -29,6 +29,7 @@ const { APP } = require('./helpers');
   await page.click('#settingsBtn'); await page.waitForTimeout(400);
   ok(await page.evaluate(() => $('#settingsPanel [data-stab=page]').classList.contains('on')), 'Aa opens on the Page tab');
   ok(await vis('#themeSwatches') && await vis('[data-setting=flow]') && await vis('[data-setting=brightness]') && await vis('#ttsBtn'), 'Page: theme, layout, brightness, listen');
+  ok(!(await vis('[data-setting=pdfMode]')), 'an EPUB or text book has no Original pages switch (it has no pages of paper)');
   ok(!(await vis('#fontSizeVal')) && !(await vis('#settingsPanel [data-setting=tapZones]')), 'Page has no text settings, and the set-once switches are folded away');
   await page.click('#settingsPanel .more-set summary'); await page.waitForTimeout(200);
   ok(await vis('#settingsPanel [data-setting=tapZones]'), 'Page turning, screen opens in place, so you never leave the book');
@@ -53,9 +54,14 @@ const { APP } = require('./helpers');
 
   // a PDF in its pages: Text shows Zoom, PDF view, Trim, and no font settings
   await page.evaluate(() => { document.body.classList.add('is-pdf'); document.body.classList.remove('pdf-reflow'); App.settingsTab('text'); });
-  ok(await vis('#zoomLabel') && await vis('[data-setting=pdfMode]') && await vis('[data-setting=pdfTrim]') && !(await vis('#fontSizeVal')), 'Text (PDF, original pages): zoom, PDF view, trim; no font');
+  ok(await vis('#zoomLabel') && await vis('[data-setting=pdfTrim]') && !(await vis('#fontSizeVal')) && !(await vis('[data-setting=pdfMode]')), 'Text (PDF, original pages): zoom and trim; no font');
+  await page.evaluate(() => App.settingsTab('page'));
+  ok(await vis('[data-setting=pdfMode]') && /Original pages/.test(await page.textContent('[data-setting=pdfMode]')), 'Page (PDF): Original pages / Text only is the first thing, easy to find');
+  await page.evaluate(() => App.settingsTab('text'));
   await page.evaluate(() => document.body.classList.add('pdf-reflow'));
-  ok(await vis('#fontSizeVal') && await vis('[data-setting=pdfMode]') && !(await vis('#zoomLabel')), 'Text (PDF as text only): text settings and the way back to the pages');
+  ok(await vis('#fontSizeVal') && !(await vis('#zoomLabel')), 'Text (PDF as text only): text settings');
+  await page.evaluate(() => App.settingsTab('page'));
+  ok(await vis('[data-setting=pdfMode]'), 'and the way back to the original pages is on Page');
   await page.evaluate(() => document.body.classList.remove('is-pdf', 'pdf-reflow'));
 
   // a book read online (photos of pages): just Page, no tab bar

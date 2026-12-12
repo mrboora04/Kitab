@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
     WebView web;
     File booksDir;
     File coversDir;
-    final java.util.concurrent.ConcurrentHashMap<String, Boolean> cancelledDownloads = new java.util.concurrent.ConcurrentHashMap<>();
+    final java.util.concurrent.ConcurrentHashMap<String, Http.Cancel> downloads = new java.util.concurrent.ConcurrentHashMap<>();
     File coverCache;                          // covers of books in Browse, kept so they show at once (and offline) next time
     static final long COVER_CACHE_MAX = 150L << 20, COVER_CACHE_KEEP = 120L << 20;
     final java.util.concurrent.ConcurrentHashMap<String, Object> coverLocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -294,9 +294,21 @@ public class MainActivity extends Activity {
             part.delete();
             throw e;
         }
-        if (out.exists() && !out.delete()) { part.delete(); throw new Exception("could not replace the existing file"); }
+        if (part.length() == 0) { part.delete(); throw new Exception("the file is empty"); }
+        // the first bytes say what it really is: a broken or mislabelled file is refused, not saved as a book
+        Http.Result label = new Http.Result();
+        label.contentType = type;
+        label.url = "file:///" + name;     // the name's own extension counts as a label too
+        String ext;
+        try { ext = Http.bookType(part, label); } catch (Exception bad) { part.delete(); throw bad; }
+        int dot = name.lastIndexOf('.');
+        String base = dot > 0 ? name.substring(0, dot) : name;
+        out = new File(booksDir, base + ext);
+        // the same file opened again opens the book you have; another file with the same name is kept beside it
+        if (out.exists() && out.length() == part.length()) { part.delete(); return out.getName(); }
+        for (int k = 2; out.exists() && k < 1000; k++) out = new File(booksDir, base + " (" + k + ")" + ext);
         if (!part.renameTo(out)) { part.delete(); throw new Exception("could not save the file"); }
-        return name;
+        return out.getName();
     }
 
     static final Map<String, String> MIME = new HashMap<>();
@@ -757,12 +769,18 @@ public class MainActivity extends Activity {
 
         /** Stops a download; it ends with the error "Cancelled". */
         @JavascriptInterface
-        public void cancelDownload(String id) { if (id != null) cancelledDownloads.put(id, Boolean.TRUE); }
+        public void cancelDownload(String id) {
+            if (id == null) return;
+            Http.Cancel c = downloads.get(id);
+            if (c != null) c.cancel();
+        }
 
         /** replace: the file this same book was saved as before (it may be replaced); any other book of the same title
          *  is kept, and this one is saved as "Title (2)". */
         @JavascriptInterface
         public void downloadBook(final String id, final String url, final String title, final String coverUrl, final String auth, final String replace) {
+            final Http.Cancel cancel = new Http.Cancel();
+            downloads.put(id, cancel);
             new Thread(new Runnable() { public void run() {
                 String savedName = null, error = null;
                 try {
@@ -773,7 +791,7 @@ public class MainActivity extends Activity {
                     final long[] last = {0};
                     Http.Result r = Http.download(url, tmp, 300L << 20, new Http.Progress() {
                         public void onProgress(long done, long total) {
-                            if (cancelledDownloads.containsKey(id)) throw new RuntimeException("Cancelled");
+                            if (cancel.cancelled) throw new RuntimeException("Cancelled");
                             long now = System.currentTimeMillis();
                             if (now - last[0] > 250) {
                                 last[0] = now;
@@ -782,7 +800,8 @@ public class MainActivity extends Activity {
                                 runOnUiThread(new Runnable() { public void run() { js("window.App && App.onDownload(" + JSONObject.quote(id) + "," + pct + "," + got + ")"); }});
                             }
                         }
-                    }, auth);
+                    }, auth, cancel);
+                    if (cancel.cancelled) { tmp.delete(); throw new Exception("Cancelled"); }
                     String ext;
                     try { ext = Http.bookType(tmp, r); } catch (Exception bad) { tmp.delete(); throw bad; }
                     File dest = new File(booksDir, base + ext);
@@ -799,7 +818,7 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     error = String.valueOf(e.getMessage());
                 }
-                cancelledDownloads.remove(id);
+                downloads.remove(id);
                 final String n = savedName, err = error;
                 runOnUiThread(new Runnable() { public void run() {
                     js("window.App && App.onDownloaded(" + JSONObject.quote(id) + "," + (n == null ? "null" : JSONObject.quote(n)) + "," + (err == null ? "null" : JSONObject.quote(err)) + ")");

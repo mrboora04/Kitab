@@ -1,0 +1,36 @@
+name: Tests
+# Runs Kitab's browser tests (tests/run.sh) on every push to main and every pull request, against the store's
+# current sources. A red run here means: look before releasing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Kitab
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout the store (kitab-sources)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mrboora04/kitab-sources
+          path: kitab-sources
+
+      - name: Playwright with Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.55.0
+          npx playwright install --with-deps chromium
+
+      - name: Run the tests
+        env:
+          KITAB_SOURCES: ${{ github.workspace }}/kitab-sources
+        run: tests/run.sh

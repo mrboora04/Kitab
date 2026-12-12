@@ -231,7 +231,13 @@ const Sources = {
   val(spec, ctx) {
     if (spec == null) return '';
     if (typeof spec === 'object' && spec.unless && this.matches(spec.unless, ctx)) return '';   // e.g. no cover for Google's scans
-    if (typeof spec === 'object' && spec.path && !spec.tpl) { const v = this.pick(ctx, spec.path); return v == null ? '' : v; }   // { path, unless }
+    if (typeof spec === 'object' && spec.path && !spec.tpl) {   // { path, unless, cut }
+      let v = this.pick(ctx, spec.path);
+      if (v == null) return '';
+      // cut: keep only what comes before this text, e.g. Wikisource's snippet before the page number repeats the title
+      if (spec.cut && typeof v === 'string') { const c = this.val({ tpl: spec.cut }, ctx); const at = c ? v.indexOf(c) : -1; if (at > 0) v = v.slice(0, at); }
+      return v;
+    }
     if (typeof spec === 'object' && spec.tpl) {
       let missing = false;
       const s = spec.tpl.replace(/\{([^}]+)\}/g, (m, p) => {

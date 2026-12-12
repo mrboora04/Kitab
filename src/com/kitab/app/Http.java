@@ -11,7 +11,7 @@ import java.net.URL;
 
 /** Small blocking HTTP client for catalog pages and book downloads. No Android dependencies, so it is testable on a plain JVM. */
 final class Http {
-    static final String USER_AGENT = "Kitab/1.52 (https://github.com/mrboora04/Kitab; Android ebook reader)";
+    static final String USER_AGENT = "Kitab/1.53 (https://github.com/mrboora04/Kitab; Android ebook reader)";
     static final int MAX_REDIRECTS = 8;
 
     static final class Result {
@@ -28,11 +28,29 @@ final class Http {
 
     private Http() { }
 
+    /** Lets another thread stop a download, also while it is still waiting for the library's first byte. */
+    static final class Cancel {
+        volatile boolean cancelled;
+        volatile HttpURLConnection conn;
+        void cancel() {
+            cancelled = true;
+            final HttpURLConnection c = conn;
+            if (c != null) new Thread(new Runnable() { public void run() { try { c.disconnect(); } catch (Exception ignored) { } } }).start();
+        }
+    }
+
     /** Opens a connection and follows redirects by hand (HttpURLConnection will not switch between http and https). */
     private static HttpURLConnection open(String address, String auth) throws IOException {
+        return open(address, auth, 30000, null);
+    }
+
+    /** readTimeout: how long to wait for the first byte, and between bytes. A site that makes the book when it is
+     *  asked for (Wikisource's export) can take a minute or two before it sends anything. */
+    private static HttpURLConnection open(String address, String auth, int readTimeout, Cancel cancel) throws IOException {
         String current = address;
         String authHost = new URL(address).getHost();
         for (int i = 0; i <= MAX_REDIRECTS; i++) {
+            if (cancel != null && cancel.cancelled) throw new IOException("Cancelled");
             URL url = new URL(current);
             String scheme = url.getProtocol();
             if (!"http".equals(scheme) && !"https".equals(scheme)) throw new IOException("Unsupported address");
@@ -45,7 +63,8 @@ final class Http {
             HttpURLConnection c = (HttpURLConnection) url.openConnection();
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(15000);
-            c.setReadTimeout(30000);
+            c.setReadTimeout(readTimeout);
+            if (cancel != null) cancel.conn = c;
             c.setRequestProperty("User-Agent", USER_AGENT);
             c.setRequestProperty("Accept", "application/atom+xml, application/xml, text/xml, application/epub+zip, application/pdf, image/*, */*;q=0.5");
             // a catalog login is only ever sent to the catalog's own address, never to a site it redirects to
@@ -102,7 +121,22 @@ final class Http {
     }
 
     static Result download(String address, File dest, long maxBytes, Progress progress, String auth) throws IOException {
-        HttpURLConnection c = open(address, auth);
+        return download(address, dest, maxBytes, progress, auth, null);
+    }
+
+    static Result download(String address, File dest, long maxBytes, Progress progress, String auth, Cancel cancel) throws IOException {
+        try {
+            return downloadOnce(address, dest, maxBytes, progress, auth, cancel);
+        } catch (IOException e) {
+            if (cancel != null && cancel.cancelled) throw new IOException("Cancelled");
+            if (e instanceof java.net.SocketTimeoutException)
+                throw new IOException("The library took too long to send the book. Try again in a minute: it is often ready by then");
+            throw e;
+        }
+    }
+
+    private static Result downloadOnce(String address, File dest, long maxBytes, Progress progress, String auth, Cancel cancel) throws IOException {
+        HttpURLConnection c = open(address, auth, 150000, cancel);
         File part = new File(dest.getPath() + ".part");
         try {
             Result r = new Result();
@@ -115,7 +149,7 @@ final class Http {
                 String mirror = gutenbergMirror(r.url);
                 if (mirror != null && !mirror.equals(address)) {
                     c.disconnect();
-                    return download(mirror, dest, maxBytes, progress, null);
+                    return downloadOnce(mirror, dest, maxBytes, progress, null, cancel);
                 }
                 throw new IOException("The library is down or busy right now (" + r.status + "). Try again later");
             }

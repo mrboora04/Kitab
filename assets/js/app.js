@@ -1172,9 +1172,10 @@ const App = {
     root.setProperty('--rd-font', FONTS[s.font] || FONTS.serif);
     $('#warmth').style.opacity = s.warmth;
     $('#fontSizeVal').textContent = s.fontSize;
-    $$('#themeSwatches button, #themeSwatches2 button').forEach((b) => b.classList.toggle('on', b.dataset.theme === s.theme));
-    $$('#accentPicker button').forEach((b) => b.classList.toggle('on', b.dataset.accent === s.accent));
-    $$('.seg[data-setting]').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(s[seg.dataset.setting]))));
+    $$('#themeSwatches button, #themeSwatches2 button').forEach((b) => { b.classList.toggle('on', b.dataset.theme === s.theme); b.setAttribute('aria-pressed', b.dataset.theme === s.theme); });
+    $$('#accentPicker button').forEach((b) => { b.classList.toggle('on', b.dataset.accent === s.accent); b.setAttribute('aria-pressed', b.dataset.accent === s.accent); });
+    $('#autoBright').setAttribute('aria-pressed', s.brightness == null);
+    $$('.seg[data-setting]').forEach((seg) => seg.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === String(s[seg.dataset.setting]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
     $$('input[type=range][data-setting]').forEach((r) => {
       const v = s[r.dataset.setting];
       r.value = v == null ? r.max : v;
