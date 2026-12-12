@@ -1,7 +1,7 @@
 {
-  "versionCode": 62,
-  "versionName": "1.51",
-  "notes": "Your reading data is safe (from the second audit)",
+  "versionCode": 63,
+  "versionName": "1.52",
+  "notes": "Aa in two tabs, Page and Text",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "a2c937ee80fd9824e835a8711a27f417dfa0bed2b3a51f6b2949d7c1145d576e"
+  "sha256": "cf00e0b8a0016d6d019d72729d360183621dfd5514b1db0bec4e0cb24b6d841c"
 }
