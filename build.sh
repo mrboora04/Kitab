@@ -15,7 +15,10 @@ mkdir -p "$TOOLS" dist
 
 fetch() {  # fetch <path-in-maven-central> <out> <sha1>
   [ -f "$2" ] && return
-  curl -fsSL --retry 3 -o "$2" "https://repo1.maven.org/maven2/$1"
+  # Maven Central rate-limits busy build machines (429): wait between tries, then use Google's mirror of it.
+  # Either way the file must match the checksum below.
+  curl -fsSL --retry 4 --retry-delay 15 -o "$2" "https://repo1.maven.org/maven2/$1" ||
+    curl -fsSL --retry 4 --retry-delay 15 -o "$2" "https://maven-central.storage-download.googleapis.com/maven2/$1"
   echo "$3  $2" | sha1sum -c -
 }
 fetch org/robolectric/android-all/10-robolectric-5803371/android-all-10-robolectric-5803371.jar \
