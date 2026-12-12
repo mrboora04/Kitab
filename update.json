@@ -1,7 +1,7 @@
 {
-  "versionCode": 63,
-  "versionName": "1.52",
-  "notes": "Aa in two tabs, Page and Text",
+  "versionCode": 64,
+  "versionName": "1.53",
+  "notes": "Original pages easy to find, downloads that wait and cancel properly",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "cf00e0b8a0016d6d019d72729d360183621dfd5514b1db0bec4e0cb24b6d841c"
+  "sha256": "f1b3836bc3e1e5fdebf42b1b4821a4eb5179319b05fe94daf106f21ac36eb6ea"
 }
