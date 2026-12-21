@@ -5,6 +5,8 @@ const { SOURCES, APP } = require('./helpers');
 const { chromium } = require('playwright'); const fs = require('fs');
 const R = SOURCES + '/sources/';
 const index = JSON.parse(fs.readFileSync(SOURCES + '/index.json', 'utf8'));
+// the languages of each source, as kitab-sources' build-index.mjs writes them (a store checkout older than that has none)
+for (const e of index.sources) if (!e.langs) { const d = JSON.parse(fs.readFileSync(SOURCES + '/' + e.file, 'utf8')); e.langs = d.lang && d.lang !== 'multi' ? [d.lang] : Object.keys((d.langFilter && d.langFilter.values) || {}); e.blurb = d.blurb || ''; }
 const ext = Object.fromEntries(['internet-archive', 'wikisource-de'].map((id) => [id, { def: JSON.parse(fs.readFileSync(R + id + '.json', 'utf8')), repo: 'https://raw.githubusercontent.com/mrboora04/kitab-sources/main/index.json', at: Date.now() }]));
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }); const page = await ctx.newPage();
