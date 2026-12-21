@@ -30,5 +30,10 @@ Screenshots go to `tests/shots/` (not kept in git).
 | v57 | Open Book Publishers (a list the store builds) |
 | v58 | LibreTexts, punctum books, Wellcome Collection |
 | v59 | UI audit: contrast, tap size of ⋮, switch colour, 30% larger text |
+| v67 | Text only while a scanned PDF is still scanning: stays on your page (paged, scroll, text cover) |
+| v68 | The background scan starts at once, follows a jump, waits while you touch; rough page first after a jump |
+| v69 | Printed page numbers: "p. 106 (133 of 232)" from page labels or from the scanned numbers |
+| v70 | One menu over selected words (colours, Look up, Note, Copy, Share) |
+| v71 | Browse › Sources on one page: + to add, languages, swipe between Shelves and Sources |
 
 Add a test with each change, named after the next number, and keep `fixtures/` for saved pages from real sites.

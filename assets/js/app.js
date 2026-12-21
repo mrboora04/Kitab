@@ -171,7 +171,7 @@ const App = {
     try { if (window.Android && Android.deleteScans) Android.deleteScans(name); } catch (e) { /* ignore */ }
     try { Object.keys(localStorage).filter((k) => k.startsWith(`er.ocr3.${name}.`)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
     const meta = this.bookMeta(name);
-    ['loc', 'progress', 'scanned', 'scanComplete', 'scanTotal', 'scanDone', 'scanAll', 'pdfMode', 'cover', 'coverUrl', 'finished'].forEach((k) => delete meta[k]);
+    ['loc', 'progress', 'scanned', 'scanComplete', 'scanTotal', 'scanDone', 'scanAll', 'pdfMode', 'cover', 'coverUrl', 'finished', 'pageLabels', 'pageOffset'].forEach((k) => delete meta[k]);
     store.set(this.bookKey(name), meta);
   },
 
@@ -460,13 +460,14 @@ const App = {
         if (t && t.trim().length > 2 && !/^(untitled|microsoft word|scan)/i.test(t.trim()) && !this.meta.titleSet) this.meta.title = t.trim();
         if (this.meta.ocr) { this.meta.pdfMode = 'reflow'; delete this.meta.ocr; }      // from older versions
         if (this.meta.scanned == null) this.meta.scanned = await pdfLooksScanned(this.pdf);
-        // a scanned book stays on the original pages until its text is complete; the scan starts by itself
-        if (this.meta.scanned && !this.meta.scanComplete) this.meta.pdfMode = 'page';
+        if (this.meta.pageLabels === undefined) this.meta.pageLabels = await PrintedPages.fromPdf(this.pdf);   // the book's own page numbers
+        if (this.meta.scanned && !this.meta.pageLabels) this.guessPrinted(name, this.pdf.numPages);
+        // a scanned book can be read as text while it is scanned: pages not done yet show their picture until they are
         this.settings.pdfMode = this.meta.pdfMode || 'page';                            // each PDF remembers its view
         this.applySettings();
         await this.makePdfReader(this.meta.loc);
         if (!this.meta.cover) this.pdfCover();
-        if (this.meta.scanned && !this.meta.scanComplete) setTimeout(() => this.name === name && BookScanner.start(name, this.reader.location().loc.page || 1), 1500);
+        if (this.meta.scanned && !this.meta.scanComplete) setTimeout(() => this.name === name && this.reader && BookScanner.start(name, this.reader.location().loc.page || 1), 200);
         this.showScanState(OCR.current && OCR.current.label);
       } else if (type === 'online') {
         if (!this.meta.online || !this.meta.online.read) throw new Error('This book is no longer available online');
@@ -604,6 +605,7 @@ const App = {
     $('#chapterTitle').textContent = l.chapter || '';
     $('#infoLeft').textContent = l.chapter || (this.meta && this.meta.title) || '';
     $('#infoRight').textContent = pct + '%';
+    if (l.loc && l.loc.page && this.pdf) BookScanner.focus(this.name, l.loc.page);   // after a jump, scan from where you are
     clearTimeout(this._save);
     this._save = setTimeout(() => this.saveNow(), 800);
   },
@@ -844,18 +846,21 @@ const App = {
     const m = this.meta;
     const total = m && m.scanTotal, done = m && m.scanDone;
     const book = total ? (done >= total ? '✓ The whole book is saved as text' : `Text ready for ${done} of ${total} pages`) : '';
-    // "Text only" stays greyed out until every page of a scanned book has its text
-    const btn = $('.seg[data-setting="pdfMode"] button[data-v="reflow"]');
-    if (btn) {
-      const waiting = !!(m && m.scanned && !m.scanComplete);
-      btn.classList.toggle('disabled', waiting);
-      btn.setAttribute('aria-disabled', waiting);
-      btn.textContent = waiting ? `Text ${total ? Math.round((done || 0) / total * 100) : 0}%` : 'Text only';
-    }
     el.classList.toggle('hidden', !label && !book);
     el.innerHTML = (label && !(done >= total) ? '<span class="mini-spin"></span>' : '') +
       `<span>${label ? `Scanning ${esc(label)}${book ? ' · ' : ''}` : ''}${book}</span>` +
       (total && done < total ? `<i class="scanbar"><b style="width:${Math.round(done / total * 100)}%"></b></i>` : '');
+  },
+
+  /** Printed page numbers of a scanned book, worked out from the numbers on the pages scanned so far. */
+  guessPrinted(name, total) {
+    const meta = name === this.name ? this.meta : this.bookMeta(name);
+    if (!meta || meta.pageLabels) return;
+    const off = PrintedPages.guess(name, total);
+    if (off == null || off === meta.pageOffset) return;
+    meta.pageOffset = off;
+    store.set(this.bookKey(name), meta);
+    if (name === this.name) this.onRelocated();
   },
 
   /** Called by the background scanner after each page. */
@@ -864,9 +869,10 @@ const App = {
     meta.scanDone = done;
     meta.scanTotal = total;
     if (finished) meta.scanComplete = done >= total;
+    if (finished || (done && done % 10 === 0)) this.guessPrinted(name, total);
     store.set(this.bookKey(name), meta);
     if (name === this.name) this.showScanState(OCR.current && OCR.current.label);
-    if (finished && done >= total) toast(`“${meta.title || prettyName(name)}” is ready: Aa → Text only is now available.`, 4500);
+    if (finished && done >= total && name === this.name) toast(`“${meta.title || prettyName(name)}” is fully scanned: search and Text only now cover every page.`, 4500);
     if (!this.reader && this.tab === 'library' && (finished || done % 5 === 0)) this.renderLibrary();
   },
 
@@ -916,8 +922,8 @@ const App = {
     bar.classList.remove('hidden');
     const w = bar.offsetWidth, h = bar.offsetHeight;
     const r = rect || { top: innerHeight / 2, bottom: innerHeight / 2, left: innerWidth / 2, right: innerWidth / 2 };
-    // select mode: above the words, like Apple Books. After a press-and-hold the phone's own menu is above them, so go below
-    let top = this.hlMode && !state.id ? r.top - h - 12 : r.bottom + 34;
+    // above the words, like Apple Books (the phone's own menu is kept away, so this is the only one); below when there is no room
+    let top = r.top - h - 12;
     if (top < 70) top = r.bottom + 34;
     if (top + h > innerHeight - 12) top = Math.max(70, r.top - h - 14);
     bar.style.top = top + 'px';
@@ -961,6 +967,17 @@ const App = {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => toast('Could not copy'));
       else { try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy'); } }
       this.reader && this.reader.clearSelection && this.reader.clearSelection();
+    };
+    bar.querySelector('[data-a=share]').onclick = () => {
+      const st = this.hlState;
+      const text = st && (st.id ? (this.highlights().find((x) => x.id === st.id) || {}).text : st.h.text);
+      this.hideHlBar(true);
+      if (!text) return;
+      const title = this.meta && (this.meta.title || prettyName(this.name || ''));
+      const msg = title ? `“${text}” (${title})` : text;
+      if (window.Android && Android.shareText) Android.shareText(msg);
+      else if (navigator.share) navigator.share({ text: msg }).catch(() => {});
+      else toast('Sharing needs the Android app');
     };
     bar.querySelector('[data-a=note]').onclick = async () => {
       const st = this.hlState;
@@ -1119,7 +1136,6 @@ const App = {
     $$('.seg[data-setting]').forEach((seg) => {
       seg.querySelectorAll('button').forEach((b) => {
         b.onclick = () => {
-          if (b.classList.contains('disabled')) { toast('Still preparing the text. Keep reading the original; this lights up when every page is ready.', 3500); return; }
           this.set(seg.dataset.setting, b.dataset.v);
         };
       });
@@ -1229,10 +1245,13 @@ const BookScanner = {
     App.onBookScan(name, count, total, false);
     const failed = [];
     for (const pass of [order, failed]) {
-      const queue = pass.filter((n) => ScanStore.get(name, n) == null);
+      const queue = (this.queue = pass.filter((n) => ScanStore.get(name, n) == null));
+      if (this.want) this.reorder();
       // as many pages at once as the phone can comfortably read
       const lane = async () => {
         while (queue.length && this.run === run) {
+          await Quiet.wait();                                   // you are touching the screen or a page is being drawn
+          if (!queue.length || this.run !== run) break;
           const n = queue.shift();
           const html = await ocrPageHtml(pdf, n, name, () => {}, true, 'bg');
           if (/scan-fail/.test(html)) { if (pass === order) failed.push(n); continue; }
@@ -1250,8 +1269,24 @@ const BookScanner = {
     App.onBookScan(name, done(), total, true);
   },
 
+  /** You moved to another page: the pages from there on go first (a few pages away from the last focus is enough to matter). */
+  focus(name, page) {
+    if (this.book !== name || !this.run) return;
+    if (this.want && Math.abs(page - this.want) <= 2) return;
+    this.want = page;
+    this.reorder();
+  },
+
+  reorder() {
+    const q = this.queue, p = this.want;
+    if (!q || !q.length || !p) return;
+    q.sort((a, b) => ((a >= p ? 0 : 1) - (b >= p ? 0 : 1)) || (a - b));
+  },
+
   stop() {
     this.run = null;
+    this.queue = null;
+    this.want = null;
     if (this.book) OCR.cancel(this.book + ':', 'bg');
   },
 };

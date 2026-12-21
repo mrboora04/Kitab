@@ -144,7 +144,7 @@ const Sources = {
   list() { return Object.values(this.installed).map((x) => x.def).sort((a, b) => a.name.localeCompare(b.name)); },
 
   /** Every source Browse shows: the built-in ones first, then the installed ones. */
-  catalogs() { return Object.values(this.builtin).concat(this.list()).map((d) => this.asCatalog(d)); },
+  catalogs() { return Object.values(this.builtin).filter((d) => !this.installed[d.id]).concat(this.list()).map((d) => this.asCatalog(d)); },
 
   def(id) { return (this.installed[id] && this.installed[id].def) || this.builtin[id] || this.preview[id] || null; },
 

@@ -70,22 +70,10 @@ const ExtUI = {
     });
     if (updates.length) html.push(`<h3 class="subhead">Updates</h3>${updates.map(installedRow).join('')}`);
     if (have.length) html.push(`<h3 class="subhead">Added</h3>${have.map(installedRow).join('')}`);
+    // sources not added yet are on Browse › Sources, next to yours; this page only says when a list could not load
     for (const r of Sources.repos) {
-      const ix = Sources.indexes[r.url];
-      if (this.errors[r.url]) { html.push(`<h3 class="subhead">Available</h3><p class="none">${esc(this.errors[r.url])}</p>`); continue; }
-      if (!ix) { html.push(`<h3 class="subhead">Available</h3><p class="none">${this.loading ? 'Loading…' : 'Not loaded yet. Tap the refresh button.'}</p>`); continue; }
-      const avail = ix.sources.filter((s) => !installed[s.id]);
-      if (!avail.length) { html.push(`<h3 class="subhead">Available</h3><p class="none">You have added everything from “${esc(ix.name)}”.</p>`); continue; }
-      const groups = {};
-      avail.forEach((s) => { (groups[s.lang || 'multi'] = groups[s.lang || 'multi'] || []).push(s); });
-      for (const lang of Object.keys(groups).sort((a, b) => this.lang(a).localeCompare(this.lang(b)))) {
-        html.push(`<h3 class="subhead">Available · ${esc(this.lang(lang))}${Sources.repos.length > 1 ? ' · ' + esc(ix.name) : ''}</h3>`);
-        html.push(groups[lang].sort((a, b) => String(a.name).localeCompare(String(b.name))).map((s) => this.row({
-          id: s.id, name: String(s.name || s.id).slice(0, 60), icon: s.icon, site: s.site,
-          sub: `${this.lang(s.lang)} · version ${s.version}`, badge: String(s.license || '').slice(0, 40),
-          action: `<button class="ext-btn" data-act="install" data-repo="${esc(r.url)}" aria-label="Install">${this.ico.down}</button>`,
-        })).join(''));
-      }
+      if (this.errors[r.url]) html.push(`<p class="none">${esc(this.errors[r.url])}</p>`);
+      else if (!Sources.indexes[r.url] && this.loading) html.push('<p class="none">Loading…</p>');
     }
     $('#extList').innerHTML = html.join('') || '<p class="none">Nothing here yet. Connect to the internet and tap the refresh button.</p>';
     $$('#extList .ext-row').forEach((row) => {
@@ -121,6 +109,13 @@ const ExtUI = {
           try { await Sources.install(official, e); updated++; } catch (err) { /* stays on its version; offered under Updates */ }
         }
       }
+      // the sources that come with Kitab (Project Gutenberg) are kept up to date from the list the same way
+      for (const d of Object.values(Sources.builtin)) {
+        const e = ix && official && !Sources.installed[d.id] && ix.sources.find((q) => q.id === d.id);
+        if (e && Number(e.version) > d.version) {
+          try { await Sources.install(official, e); updated++; } catch (err) { /* the built-in copy keeps working */ }
+        }
+      }
       if (updated) {
         Browse.shelfCache = {}; Sources.catalogCache = {};
         try { Object.keys(localStorage).filter((k) => k.startsWith('er.shelf.')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
@@ -131,7 +126,7 @@ const ExtUI = {
         for (const r of Sources.repos) { const ix = Sources.indexes[r.url]; const e = ix && ix.sources.find((q) => q.id === x.def.id); if (e && Number(e.version) > x.def.version) updates++; }
       }
       const small = $('#goExt small');
-      if (small) small.textContent = updates ? `${updates} update${updates === 1 ? '' : 's'} available` : 'Get more places to look for free books';
+      if (small) small.textContent = updates ? `${updates} update${updates === 1 ? '' : 's'} available` : 'Updates, starter packs, your own library';
       if (Browse.tab === 'home' && !Browse.stack.length) Browse.renderSources();
     });
   },
@@ -150,7 +145,7 @@ const ExtUI = {
     btn.classList.add('spin');
     try {
       await Sources.install(found.repo, found.e);
-      App.toast(what === 'update' ? 'Updated' : 'Added. Find it under Your sources');
+      App.toast(what === 'update' ? 'Updated' : 'Added. Find it on Browse › Sources');
     } catch (e) {
       App.toast(e.message || 'Could not install', 5000);
     }
@@ -171,7 +166,7 @@ const ExtUI = {
       if (!e) continue;
       try { await Sources.install(repo, e); done++; } catch (err) { problems.push(`${e.name}: ${err.message}`); }
     }
-    App.toast(problems.length ? `Added ${done}. ${problems[0]}` : `Added ${done} source${done === 1 ? '' : 's'}. Find them under Your sources`, problems.length ? 6000 : 3500);
+    App.toast(problems.length ? `Added ${done}. ${problems[0]}` : `Added ${done} source${done === 1 ? '' : 's'}. Find them on Browse › Sources`, problems.length ? 6000 : 3500);
     this.draw();
     Browse.renderSources();
   },

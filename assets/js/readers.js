@@ -96,6 +96,85 @@ const NativePdf = {
 };
 
 /** A page drawn into a canvas of the viewport's size: by Android when it can, else by pdf.js. */
+/**
+ * Quiet: the background scan of a book waits while you touch the screen or a page is being drawn, so turning,
+ * scrolling and jumping answer at once. Pages you are looking at are never held back.
+ */
+const Quiet = {
+  at: 0,
+  drawing: 0,
+  touch() { this.at = Date.now(); },
+  async wait(ms) {
+    ms = ms || 700;
+    for (let i = 0; i < 40 && (this.drawing > 0 || Date.now() - this.at < ms); i++) {     // never more than about 10 s
+      await new Promise((r) => setTimeout(r, Math.max(60, Math.min(250, ms - (Date.now() - this.at)))));
+    }
+  },
+};
+['touchstart', 'touchmove', 'pointerdown', 'wheel', 'keydown'].forEach((t) => document.addEventListener(t, () => Quiet.touch(), { passive: true, capture: true }));
+
+/**
+ * Printed page numbers. A scanned book often prints its own numbers (106) on a page that is the 133rd in the file.
+ * The PDF may say so itself (page labels); otherwise the numbers the scanner reads at the top or bottom of the pages
+ * tell how far apart the two are. Kitab then shows "p. 106 (133 of 232)", and search results say "p. 106".
+ */
+const PrintedPages = {
+  async fromPdf(pdf) {
+    try {
+      const l = await pdf.getPageLabels();
+      if (l && l.length === pdf.numPages && l.some((x, i) => x && x !== String(i + 1))) return l;
+    } catch (e) { /* none */ }
+    return null;
+  },
+
+  /** The number printed alone on the first or last line of a scanned page, from the words the scanner kept. */
+  numberOn(saved) {
+    const m = saved && /<!--W:(\[.*?\])-->/s.exec(saved);
+    if (!m) return null;
+    let words;
+    try { words = JSON.parse(m[1]); } catch (e) { return null; }
+    if (words.length < 3) return null;
+    const mid = (w) => (w[2] + w[4]) / 2, h = (w) => w[4] - w[2];
+    const top = Math.min(...words.map(mid)), bottom = Math.max(...words.map(mid));
+    const found = [];
+    for (const w of words) {
+      if (!/^\d{1,4}$/.test(w[0])) continue;
+      const band = Math.max(8, h(w));
+      if (Math.abs(mid(w) - top) <= band || Math.abs(mid(w) - bottom) <= band) found.push(Number(w[0]));
+    }
+    return found.length === 1 ? found[0] : null;
+  },
+
+  /** How far the file's page numbers run ahead of the printed ones, when enough scanned pages agree; else null. */
+  guess(book, total) {
+    const votes = new Map();
+    let seen = 0;
+    for (let n = 1; n <= total; n++) {
+      const v = this.numberOn(ScanStore.get(book, n));
+      if (v == null || v > n + 5) continue;
+      seen++;
+      votes.set(n - v, (votes.get(n - v) || 0) + 1);
+    }
+    let best = null, count = 0;
+    for (const [off, c] of votes) if (c > count) { best = off; count = c; }
+    return count >= 3 && count * 2 >= seen ? best : null;
+  },
+
+  /** The printed number of page n, or null when it is the same as n or not known. */
+  of(meta, n) {
+    if (!meta) return null;
+    let p = null;
+    if (meta.pageLabels) p = meta.pageLabels[n - 1] || null;
+    else if (meta.pageOffset) p = n - meta.pageOffset >= 1 ? String(n - meta.pageOffset) : null;
+    return p && p !== String(n) ? p : null;
+  },
+
+  /** "p. 106 (133 of 232)" or "Page 133 of 232". */
+  where(meta, n, total) { const p = this.of(meta, n); return p ? `p. ${p} (${n} of ${total})` : `Page ${n} of ${total}`; },
+  /** "p. 106" or "Page 133", for search results. */
+  short(meta, n) { const p = this.of(meta, n); return p ? `p. ${p}` : `Page ${n}`; },
+};
+
 async function pageCanvas(page, vp, key) {
   const c = document.createElement('canvas');
   c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
@@ -213,9 +292,10 @@ class TextReader {
     if (token !== this._token) return;
     if (html === SLOW) {
       // Taking long: show the page picture now, swap in the text when it is ready. Nothing is blocked.
-      const preview = this.src.preview ? await this.src.preview(s) : '';
+      const preview = this.src.preview ? await this.src.preview(s, at && at.page) : '';
       if (token !== this._token) return;
       this.s = s;
+      this._wantPage = at && at.page;               // until the text is in, this is the page you are on
       this.tv.innerHTML = this.secHtml(s, `<div class="scan-wait"><p class="notice">📝 Turning this page into text… read the page meanwhile.</p>${preview}</div>`);
       this.secEl = this.tv.firstElementChild;
       this.layout();
@@ -226,6 +306,7 @@ class TextReader {
       return;
     }
     this.s = s;
+    this._wantPage = null;
     this.tv.innerHTML = this.secHtml(s, html);
     this.secEl = this.tv.firstElementChild;
     this.paint(this.secEl);
@@ -448,8 +529,8 @@ class TextReader {
     const loc = { s: this.s, c };
     let label;
     if (this.src.pdf) {
-      loc.page = this.pdfPageAt(c);
-      label = `Page ${loc.page} of ${this.src.pdf.numPages}`;
+      loc.page = this._wantPage || this.pdfPageAt(c);
+      label = PrintedPages.where(this.app.meta, loc.page, this.src.pdf.numPages);
     } else {
       label = this.paged ? `Part ${this.s + 1}/${this.src.count} · page ${this.page + 1} of ${this.pages}` : `Part ${this.s + 1} of ${this.src.count}`;
     }
@@ -499,7 +580,7 @@ class TextReader {
             const r = nodes.find(([t]) => m.contains(t));
             if (r && r[1] <= s + 1) page = Number(m.id.slice(3));
           }
-          label = `Page ${page}`;
+          label = PrintedPages.short(this.app.meta, page);
         } else label = this.src.count > 1 ? `Part ${i + 1}` : '';
         hit({ loc: { s: i, c: s }, label, text, s, e, order: i * 1e9 + s, n: e - s });
       }
@@ -815,13 +896,16 @@ async function pdfToc(pdf, toLoc) {
 
 /** True when the first pages of a PDF carry no real text, i.e. it is a scan. */
 async function pdfLooksScanned(pdf) {
-  const n = Math.min(pdf.numPages, 4);
-  let chars = 0;
-  for (let i = 1; i <= n; i++) {
+  // Look at pages spread through the book, not only the first ones: a library often adds a cover or a notice with
+  // real text in front of a scan. It is a scan when most of the pages looked at have no real text.
+  const N = pdf.numPages;
+  const pick = new Set([1, 2, 3, 4, 0.2, 0.35, 0.5, 0.65, 0.8].map((x) => (x < 1 ? Math.round(x * N) : x)).filter((n) => n >= 1 && n <= N));
+  let bare = 0;
+  for (const i of pick) {
     const tc = await (await pdf.getPage(i)).getTextContent();
-    chars += tc.items.reduce((a, it) => a + (it.str || '').trim().length, 0);
+    if (tc.items.reduce((a, it) => a + (it.str || '').trim().length, 0) < 30) bare++;
   }
-  return chars < 30 * n;
+  return bare * 2 > pick.size;
 }
 
 /** Renders a page as a high-contrast greyscale image and reads it with OCR (results are cached on the phone). */
@@ -963,10 +1047,11 @@ async function pdfTextSource(pdf, opts) {
   };
   // Read ahead only the next two parts of a scanned book, never the whole book.
   const ahead = (i) => { if (opts.scanned) for (const j of [i + 1, i + 2]) if (j < count && !cache.has(j)) load(j, true).catch(() => {}); };
-  // While a page is being scanned you can already read its picture.
-  const previewHtml = async (i) => {
+  // While a page is being scanned you can already read its picture: the page you asked for, else the first two of the part.
+  const previewHtml = async (i, want) => {
     const out = [];
-    for (let n = i * per + 1; n <= Math.min(pdf.numPages, (i + 1) * per, i * per + 2); n++) {
+    const from = want && want > i * per && want <= (i + 1) * per ? want : i * per + 1;
+    for (let n = from; n <= Math.min(pdf.numPages, (i + 1) * per, from + 1); n++) {
       try {
         const page = await pdf.getPage(n);
         const c = await pageCanvas(page, page.getViewport({ scale: 720 / page.getViewport({ scale: 1 }).width }), opts.key);   // quick to draw
@@ -983,7 +1068,8 @@ async function pdfTextSource(pdf, opts) {
       for (let n = i * per + 1; n <= Math.min(pdf.numPages, (i + 1) * per); n++) {
         const html = await pageHtml(n, status, silent);
         words += html.length;
-        parts.push(`<div class="pmark" id="pg-${n}">— ${n} —</div>`, html);
+        const printed = PrintedPages.of(typeof App !== 'undefined' && App.name === opts.key ? App.meta : null, n);
+        parts.push(`<div class="pmark" id="pg-${n}">— ${printed ? 'p. ' + esc(printed) : n} —</div>`, html);
       }
     } finally { status(null); }
     const hint = 'No readable text was found here. It may be a blank page or a picture — switch PDF view to Original to see it.';
@@ -993,7 +1079,7 @@ async function pdfTextSource(pdf, opts) {
     return html;
   };
   return { count, weights: Array.from({ length: count }, (_, i) => Math.min(per, pdf.numPages - i * per)), load: (i) => load(i, false).then((h) => { if (!/scan-fail/.test(h)) ahead(i); return h; }), quiet: (i) => load(i, true),
-    forget: (i) => cache.delete(i), preview: (i) => previewHtml(i),
+    forget: (i) => cache.delete(i), preview: (i, want) => previewHtml(i, want),
     // true when part i can be shown at once (already saved, or a PDF with its own text)
     ready: (i) => cache.has(i) || !opts.scanned || ScanStore.get(opts.key, i * per + 1) != null,
     toc: await pdfToc(pdf, toLoc), pdf, perSection: per, toLoc };
@@ -1129,7 +1215,13 @@ class PdfPageReader {
   }
 
   /** Renders a page into box, `fit` = 'width' or 'page'. */
-  async draw(n, box, fit) {
+  async draw(n, box, fit, quick) {
+    Quiet.drawing++;
+    try { return await this.drawPage(n, box, fit, quick); } finally { Quiet.drawing--; Quiet.touch(); }
+  }
+
+  /** quick: a rough picture (a third of the detail) shown at once after a jump, replaced by the sharp one. */
+  async drawPage(n, box, fit, quick) {
     const page = await this.pdf.getPage(n);
     const crop = await this.cropOf(page);
     const base = page.getViewport({ scale: 1 });
@@ -1138,7 +1230,7 @@ class PdfPageReader {
     let scale = fit === 'page' ? Math.min(W / cw, H / ch) : W / cw;
     scale *= this.zoom;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    let rs = scale * dpr;
+    let rs = scale * dpr * (quick ? 0.35 : 1);
     const maxSide = 4096;
     if (cw * rs > maxSide || ch * rs > maxSide) rs = Math.min(maxSide / cw, maxSide / ch);
     box.style.width = (cw * scale) + 'px';
@@ -1154,7 +1246,7 @@ class PdfPageReader {
         Object.assign(img.style, { position: 'absolute', left: (-crop.x0 * base.width * scale) + 'px', top: (-crop.y0 * base.height * scale) + 'px', width: (base.width * scale) + 'px', height: (base.height * scale) + 'px', maxWidth: 'none' });
         box.innerHTML = '';
         box.appendChild(img);
-        return this.finishPage(n, box, page, scale, crop, base);
+        return quick ? undefined : this.finishPage(n, box, page, scale, crop, base);
       }
     }
     const vp = page.getViewport({ scale: rs, offsetX: -crop.x0 * base.width * rs, offsetY: -crop.y0 * base.height * rs });
@@ -1169,7 +1261,7 @@ class PdfPageReader {
     try { await task.promise; } catch (e) { return; }  // cancelled
     box.innerHTML = '';
     box.appendChild(canvas);
-    this.finishPage(n, box, page, scale, crop, base);
+    if (!quick) this.finishPage(n, box, page, scale, crop, base);
   }
 
   /** Highlights and the selectable text on top of a drawn page. */
@@ -1347,12 +1439,22 @@ class PdfPageReader {
 
   clearSelection() { window.getSelection().removeAllRanges(); }
 
-  async showPage(n) {
+  async showPage(n, jump) {
     this.page = clamp(n, 1, this.pdf.numPages);
     if (this.cur && this.cur._task) this.cur._task.cancel();
     const box = document.createElement('div');
     box.className = 'pdf-page';
     const token = (this._token = {});
+    if (jump && this.zoom <= 1) {                  // a jump far away: a rough picture at once, so the slider answers
+      const rough = document.createElement('div');
+      rough.className = 'pdf-page rough';
+      await this.draw(this.page, rough, 'page', true);
+      if (token !== this._token) return;
+      this.wrap.innerHTML = '';
+      this.wrap.appendChild(rough);
+      this.cur = rough;
+      this.app.onRelocated();
+    }
     await this.draw(this.page, box, 'page');
     if (token !== this._token) return;
     this.wrap.innerHTML = '';
@@ -1403,7 +1505,7 @@ class PdfPageReader {
 
   async goTo(loc) {
     const n = clamp(loc.page || 1, 1, this.pdf.numPages);
-    if (this.paged) await this.showPage(n);
+    if (this.paged) await this.showPage(n, Math.abs(n - this.page) > 1);
     else { this.page = n; this.slots[n - 1].scrollIntoView(); this.app.onRelocated(); }
   }
 
@@ -1411,7 +1513,7 @@ class PdfPageReader {
 
   location() {
     const n = this.pdf.numPages;
-    return { loc: { page: this.page, zoom: this.zoom }, progress: n > 1 ? (this.page - 1) / (n - 1) : 0, label: `Page ${this.page} of ${n}`, chapter: this.chapterAt(this.page) };
+    return { loc: { page: this.page, zoom: this.zoom }, progress: n > 1 ? (this.page - 1) / (n - 1) : 0, label: PrintedPages.where(this.app.meta, this.page, n), chapter: this.chapterAt(this.page) };
   }
 
   chapterAt(page) {
@@ -1435,7 +1537,7 @@ class PdfPageReader {
         } catch (e) { text = ''; }
       }
       if (!alive()) return;
-      for (const [s, e] of findAllIn(text, q)) hit({ loc: { page: n }, label: `Page ${n}`, text, s, e, order: n * 1e7 + s });
+      for (const [s, e] of findAllIn(text, q)) hit({ loc: { page: n }, label: PrintedPages.short(this.app.meta, n), text, s, e, order: n * 1e7 + s });
       progress(n, total);
       if (n % 8 === 0) await new Promise((r) => setTimeout(r));
     }
