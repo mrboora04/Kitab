@@ -52,13 +52,13 @@
       <div id="btabShelves"><div id="shelves"></div></div>
       <div id="btabSources" class="hidden">
       <div id="sourceList"></div>
-      <button class="source" id="goExt"><span class="src-icon">➕</span><span class="src-text"><b>Add sources</b><small>Get more places to look for free books</small></span><span class="chev">›</span></button>
+      <button class="source" id="goExt"><span class="src-icon">⚙️</span><span class="src-text"><b>Manage sources</b><small>Updates, starter packs, your own library</small></span><span class="chev">›</span></button>
       <p class="fineprint">Kitab doesn’t host or store any books. A source looks books up on a free library for you, and when you tap Download the book comes straight from that library.</p>
       </div>
     </div>
     <div id="extView" class="hidden">
       <button class="backlink" data-go="home"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Browse</button>
-      <header class="lib-head"><div><h1>Add sources</h1><p class="muted">Sources look up books on free libraries for you</p></div>
+      <header class="lib-head"><div><h1>Manage sources</h1><p class="muted">New sources are on Browse › Sources: tap + to add one</p></div>
         <div class="head-actions"><button id="extRefresh" class="icon" aria-label="Refresh the list"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button></div></header>
       <div id="extNote" class="fineprint hidden"></div>
       <div id="extList"></div>
@@ -244,7 +244,7 @@
           <div class="seg" data-setting="pdfMode"><button data-v="page">Original pages</button><button data-v="reflow">Text only</button></div>
         </div>
         <p id="scanState" class="scan-state hidden"></p>
-        <p class="hint">“Text only” turns the pages into text you can resize, like an ebook. For a scanned book Kitab reads every page in the background while you read the original; the button lights up when the whole book is ready.</p>
+        <p class="hint">“Text only” turns the pages into text you can resize, like an ebook. For a scanned book Kitab reads every page in the background. You can switch any time: a page that is not read yet shows its picture until its text is ready.</p>
     </div>
     <div class="set-row">
       <label>Theme</label>
@@ -334,7 +334,7 @@
   <div class="sw">
     <button class="c" data-c="y" aria-label="Yellow"></button><button class="c" data-c="g" aria-label="Green"></button><button class="c" data-c="b" aria-label="Blue"></button><button class="c" data-c="p" aria-label="Pink"></button><button class="c u" data-c="u" aria-label="Underline">U</button>
   </div>
-  <div class="acts"><button data-a="lookup">Look up</button><button data-a="copy">Copy</button><button data-a="note">Note</button><button data-a="del" class="danger">Remove</button></div>
+  <div class="acts"><button data-a="lookup">Look up</button><button data-a="note">Note</button><button data-a="copy">Copy</button><button data-a="share">Share</button><button data-a="del" class="danger">Remove</button></div>
 </div>
 <div id="lookup" class="lookup hidden" role="dialog" aria-label="Look up">
   <div class="lk-head"><b id="lkTitle"></b><button id="lkClose" aria-label="Close">✕</button></div>

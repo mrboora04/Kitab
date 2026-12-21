@@ -599,8 +599,41 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /**
+     * Over selected words Kitab shows its own bar (colours, Look up, Note, Copy, Share). The phone's own floating
+     * menu (Copy, Share, Select all, Web search) would only repeat it, so it is kept empty, and an empty one is not shown.
+     * The selection and its handles stay.
+     */
+    @Override
+    public android.view.ActionMode onWindowStartingActionMode(final android.view.ActionMode.Callback cb, int type) {
+        if (Build.VERSION.SDK_INT < 23 || type != android.view.ActionMode.TYPE_FLOATING) return super.onWindowStartingActionMode(cb, type);
+        android.view.ActionMode.Callback2 quiet = new android.view.ActionMode.Callback2() {
+            public boolean onCreateActionMode(android.view.ActionMode m, android.view.Menu menu) { boolean ok = cb.onCreateActionMode(m, menu); menu.clear(); return ok; }
+            public boolean onPrepareActionMode(android.view.ActionMode m, android.view.Menu menu) { cb.onPrepareActionMode(m, menu); menu.clear(); return true; }
+            public boolean onActionItemClicked(android.view.ActionMode m, android.view.MenuItem item) { return cb.onActionItemClicked(m, item); }
+            public void onDestroyActionMode(android.view.ActionMode m) { cb.onDestroyActionMode(m); }
+            @Override
+            public void onGetContentRect(android.view.ActionMode m, View v, android.graphics.Rect out) {
+                if (cb instanceof android.view.ActionMode.Callback2) ((android.view.ActionMode.Callback2) cb).onGetContentRect(m, v, out);
+                else super.onGetContentRect(m, v, out);
+            }
+        };
+        return super.onWindowStartingActionMode(quiet, type);
+    }
+
     /** Methods callable from JavaScript as window.Android.* */
     class Bridge {
+        /** Shares words from a book with another app (the phone's share sheet). */
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(new Runnable() { public void run() {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, null)); } catch (Exception e) { Toast.makeText(MainActivity.this, "No app to share with", Toast.LENGTH_SHORT).show(); }
+            }});
+        }
+
         /** Asks where to save the reader's data (a file they keep), then saves it there. */
         @JavascriptInterface
         public void saveBackup(final String name, final String text) {

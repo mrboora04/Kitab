@@ -18,12 +18,16 @@ const ext = Object.fromEntries(['internet-archive', 'open-library', 'wikisource'
   await page.click('#navbar [data-tab=browse]'); await page.waitForTimeout(400);
   ok(await page.isVisible('#shelves') && !(await page.isVisible('#sourceList')), 'Browse opens on Shelves');
   await page.click('[data-btab=sources]'); await page.waitForTimeout(300);
-  const g = await page.evaluate(() => [...document.querySelectorAll('#sourceList .subhead')].map((h) => h.textContent));
   ok(!(await page.isVisible('#shelves')) && await page.isVisible('#sourceList'), 'the Sources tab shows the sources instead');
+  // 1.54: a source with no books in your languages (German Wikisource) is left out until you ask for all of them
+  ok(!(await page.evaluate(() => [...document.querySelectorAll('#sourceList .subhead')].some((h) => h.textContent === 'German'))), 'German is left out (your languages are English and Hindi)');
+  await page.click('#srcShowAll'); await page.waitForTimeout(200);
+  const g = await page.evaluate(() => [...document.querySelectorAll('#sourceList .subhead')].map((h) => h.textContent));
   ok(g[0] === 'Many languages' && g[1] === 'English' && g[2] === 'Hindi' && g.includes('German'), 'grouped by language, yours (English, Hindi) first: ' + g.join(', '));
   const dots = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#sourceList [data-src]')].map((r) => [r.dataset.src, (r.querySelector('.src-dot') || {}).className || ''])));
   ok(/ok/.test(dots['ext:internet-archive']) && /bad/.test(dots['ext:wikisource-de']) && /unk/.test(dots['ext:open-library']), 'a dot says working, not working, or could not be checked');
   await page.screenshot({ path: 'shots/v55-sources.png', fullPage: false });
+  await page.click('#srcShowAll'); await page.waitForTimeout(200);
   // pin Hindi Wikisource
   await page.click('#sourceList [data-pin="ext:wikisource-hi"]'); await page.waitForTimeout(200);
   const g2 = await page.evaluate(() => ({ heads: [...document.querySelectorAll('#sourceList .subhead')].map((h) => h.textContent), first: document.querySelector('#sourceList [data-src]').dataset.src }));

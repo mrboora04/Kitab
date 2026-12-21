@@ -182,7 +182,8 @@ body:not(.is-epub) .epub-only { display: none; }
 
 /* ---------- Text reader (TXT and PDF text mode) ---------- */
 .tv-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
-.tv-wrap.scroll { overflow-y: auto; padding: calc(28px + var(--top-safe)) 0 40px; }
+/* the reader keeps your place itself when parts load above; the browser's own scroll anchoring would move it twice */
+.tv-wrap.scroll { overflow-y: auto; overflow-anchor: none; padding: calc(28px + var(--top-safe)) 0 40px; }
 .tv {
   font-family: var(--rd-font); font-size: var(--rd-size); line-height: var(--rd-lh);
   text-align: left; -webkit-hyphens: none; hyphens: none;  /* whole words only, no stretched spacing */
@@ -873,3 +874,21 @@ body.frame-on .text-preview { outline: 1px solid color-mix(in srgb, var(--fg) 25
 .seg button { min-height: 42px; }
 .swatches button, .accents button { position: relative; }
 .swatches button::after, .accents button::after { content: ""; position: absolute; inset: -6px; }
+
+/* 1.54: sources not added yet sit on Browse › Sources with a + to add them */
+.source.srow.add { background: transparent; border: 1px dashed var(--line); box-shadow: none; }
+.source .src-text small.langs { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.src-add { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font: 600 24px/1 system-ui, sans-serif; }
+.src-add:active { background: var(--accent); color: var(--accent-fg); }
+.src-add.spin { animation: spin .9s linear infinite; }
+.chip.showall { display: block; margin: 4px auto 14px; }
+/* touch feedback: everything you can tap on Browse answers the finger */
+.source.srow, .btabs button, .langpick, .ext-row, .source.plain .btn, .src-pin, .src-del { transition: transform .12s ease, opacity .12s ease, background-color .12s ease; -webkit-tap-highlight-color: transparent; }
+.source.srow:active { transform: scale(.98); opacity: .8; }
+.btabs button:active, .langpick:active, .src-pin:active, .src-del:active { opacity: .5; }
+.source.plain .btn:active, .ext-row:active { opacity: .7; }
+#btabShelves, #btabSources { animation: none; }
+#btabShelves.slide-l, #btabSources.slide-l { animation: slideL .2s ease-out; }
+#btabShelves.slide-r, #btabSources.slide-r { animation: slideR .2s ease-out; }
+@keyframes slideL { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes slideR { from { transform: translateX(-40px); opacity: .3; } to { transform: none; opacity: 1; } }

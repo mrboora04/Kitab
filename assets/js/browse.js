@@ -26,7 +26,8 @@ const Browse = {
 
   init() {
     $('#goExt').onclick = () => this.go('ext');
-    $$('[data-btab]').forEach((b) => { b.onclick = () => { this.btab = b.dataset.btab; store.set('er.btab', this.btab); this.renderSources(); $('#pane-browse').scrollTop = 0; }; });
+    $$('[data-btab]').forEach((b) => { b.onclick = () => this.setBtab(b.dataset.btab); });
+    this.bindSwipe();
     $$('#pane-browse [data-go]').forEach((b) => { b.onclick = () => this.go(b.dataset.go); });
     ExtUI.init();
     this.drawLangPick();
@@ -73,16 +74,41 @@ const Browse = {
     const groups = new Map();
     const add = (name, x) => { if (!groups.has(name)) groups.set(name, []); groups.get(name).push(x); };
     const pinned = all.filter((x) => this.pins.includes(x.s.id));
+    // with languages chosen, a source with no books in them is left out (pinned ones and your own catalogs always show)
+    let hidden = 0;
+    const fits = (x) => x.custom || this.showAllSources || this.speaksAny(x.s) || (langOf(x.s) === 'multi' && !(x.s.def && x.s.def.langFilter));
     for (const x of all) {
       if (this.pins.includes(x.s.id)) continue;
+      if (!fits(x)) { hidden++; continue; }
       const l = langOf(x.s);
       add(x.custom ? 'Your catalogs' : l === 'multi' ? 'Many languages' : this.langName(l), Object.assign({ lang: l }, x));
     }
     // your languages first, then the others by name
     const rank = (name) => { if (name === 'Many languages') return [0, '']; if (name === 'Your catalogs') return [3, '']; const c = (this.LANGS.find(([, n]) => n === name) || [name])[0]; const i = this.langs.indexOf(c); return [i >= 0 ? 1 : 2, i >= 0 ? String(i) : name]; };
     const order = [...groups.keys()].sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1].localeCompare(y[1]); });
+    // sources you have not added yet, from the source lists, on the same page: what each has, and + to add it
+    const more = this.moreSources();
+    const moreFit = more.filter((e) => this.showAllSources || this.entryFits(e));
+    hidden += more.length - moreFit.length;
+    const moreCard = (e) => `
+      <div class="source srow add" data-add="${esc(e.id)}" data-repo="${esc(e.repo)}" role="button" tabindex="0">
+        <span class="src-icon">${esc(e.icon || '🧩')}</span>
+        <span class="src-text"><b>${esc(String(e.name || e.id).slice(0, 60))}</b><small>${esc(String(e.blurb || e.license || '').slice(0, 140))}</small><small class="langs">${esc(this.entryLangs(e))}</small></span>
+        <button class="src-add" data-addbtn="${esc(e.id)}" aria-label="Add ${esc(String(e.name || e.id).slice(0, 60))}">+</button>
+      </div>`;
+    const langWord = this.langs.length ? this.langsText() : '';
     $('#sourceList').innerHTML = (pinned.length ? `<h3 class="subhead">Pinned</h3>${pinned.map((x) => card(x.s, x.custom)).join('')}` : '')
-      + order.map((g) => `<h3 class="subhead">${esc(g)}</h3>${groups.get(g).map((x) => card(x.s, x.custom)).join('')}`).join('');
+      + order.map((g) => `<h3 class="subhead">${esc(g)}</h3>${groups.get(g).map((x) => card(x.s, x.custom)).join('')}`).join('')
+      + (moreFit.length ? `<h3 class="subhead">More sources <small class="muted">· tap + to add</small></h3>${moreFit.map(moreCard).join('')}` : '')
+      + (hidden || this.showAllSources ? `<button class="chip showall" id="srcShowAll">${this.showAllSources ? (langWord ? `Only sources with books in ${esc(langWord)}` : 'Show fewer') : `${hidden} more source${hidden === 1 ? '' : 's'} without books in ${esc(langWord)} · Show`}</button>` : '');
+    const sa = $('#srcShowAll');
+    if (sa) sa.onclick = () => { this.showAllSources = !this.showAllSources; this.renderSources(); };
+    $$('#sourceList [data-add]').forEach((row) => {
+      row.onclick = (e) => {
+        if (e.target.closest('[data-addbtn]')) return this.addFromList(row.dataset.add, row.dataset.repo, row.querySelector('[data-addbtn]'));
+        this.peekSource(row.dataset.add);                      // look inside before adding
+      };
+    });
     $$('#sourceList [data-src]').forEach((b) => {
       b.onclick = (e) => {
         if (e.target.closest('[data-del], [data-pin]')) return;
@@ -107,6 +133,93 @@ const Browse = {
         this.renderSources();
       };
     });
+  },
+
+  showAllSources: false,
+
+  /** Shelves or Sources. from: the side the new tab slides in from after a swipe. */
+  setBtab(tab, from) {
+    if (tab === this.btab && !from) return;
+    this.btab = tab;
+    store.set('er.btab', this.btab);
+    this.renderSources();
+    $('#pane-browse').scrollTop = 0;
+    const el = tab === 'sources' ? $('#btabSources') : $('#btabShelves');
+    el.classList.remove('slide-l', 'slide-r');
+    if (from) { void el.offsetWidth; el.classList.add(from === 'right' ? 'slide-l' : 'slide-r'); }
+  },
+
+  /** A sideways swipe on Browse moves between Shelves and Sources (a shelf of covers still scrolls sideways itself). */
+  bindSwipe() {
+    const view = $('#sourceView');
+    let t0 = null;
+    view.addEventListener('touchstart', (e) => {
+      const el = e.target;
+      if (e.touches.length !== 1 || (el.closest && el.closest('input, textarea'))) { t0 = null; return; }
+      // a shelf of covers scrolls sideways itself: the swipe changes tab only when the shelf could not move (at its end)
+      const row = [...this.ancestors(el, view)].find((a) => a.scrollWidth > a.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(a).overflowX));
+      t0 = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(), row, left: row ? row.scrollLeft : 0 };
+    }, { passive: true });
+    view.addEventListener('touchend', (e) => {
+      if (!t0) return;
+      const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, took = Date.now() - t0.at, row = t0.row;
+      const moved = row && Math.abs(row.scrollLeft - t0.left) > 2;
+      t0 = null;
+      if (moved || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || took > 800) return;
+      if (dx < 0 && this.btab === 'shelves') this.setBtab('sources', 'right');
+      else if (dx > 0 && this.btab === 'sources') this.setBtab('shelves', 'left');
+    }, { passive: true });
+  },
+
+  *ancestors(el, stop) { for (let a = el; a && a !== stop; a = a.parentElement) yield a; },
+
+  /** Sources in the source lists that are not added yet (the lists load in the background). */
+  moreSources() {
+    const have = new Set(Sources.list().map((d) => d.id).concat(Object.keys(Sources.builtin)));
+    const out = [], seen = new Set();
+    for (const r of Sources.repos) {
+      const ix = Sources.indexes[r.url];
+      for (const e of (ix && ix.sources) || []) {
+        if (have.has(e.id) || seen.has(e.id)) continue;
+        seen.add(e.id);
+        out.push(Object.assign({ repo: r.url }, e));
+      }
+    }
+    return out.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  },
+
+  /** The languages a listed source has books in (the list says; an older list only has its main language). */
+  entryLangCodes(e) { return Array.isArray(e.langs) && e.langs.length ? e.langs : e.lang && e.lang !== 'multi' ? [e.lang] : []; },
+  entryFits(e) { const l = this.entryLangCodes(e); return !this.langs.length || !l.length || this.langs.some((c) => l.includes(c)); },
+  entryLangs(e) {
+    const l = this.entryLangCodes(e);
+    if (!l.length) return e.lang === 'multi' ? 'Many languages' : '';
+    const names = l.map((c) => this.langName(c));
+    return names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
+  },
+
+  /** + on a source: checked and added, then it is one of yours. */
+  async addFromList(id, repoUrl, btn) {
+    const repo = Sources.repos.find((r) => r.url === repoUrl), ix = repo && Sources.indexes[repo.url];
+    const e = ix && ix.sources.find((x) => x.id === id);
+    if (!e) return App.toast('That source is not in the list any more', 3000);
+    if (btn) { btn.disabled = true; btn.classList.add('spin'); }
+    try {
+      await Sources.install(repo, e);
+      App.toast(`Added ${e.name}`);
+    } catch (err) {
+      App.toast(err.message || 'Could not add it', 5000);
+    }
+    this.renderSources();
+  },
+
+  /** Tapping a source not added yet opens it to look around, without adding it. */
+  async peekSource(id) {
+    busy(true, 'Opening…');
+    let def = null;
+    try { def = await Sources.previewDef(id); } finally { busy(false); }
+    if (!def) return App.toast('Could not open that source right now', 3000);
+    this.openSource(Sources.asCatalog(def));
   },
 
   langName(c) { return (this.LANGS.find(([k]) => k === c) || [])[1] || c; },
@@ -934,7 +1047,7 @@ const Browse = {
       <p class="none gnone hidden"></p>` + view.groups.map((g, i) => `<section class="bshelf sgroup" data-g="${i}"></section>`).join('');
     list.querySelectorAll('[data-hits]').forEach((b) => { b.onclick = () => { view.onlyHits = b.dataset.hits === '1'; store.set('er.onlyHits', view.onlyHits); this.drawGroups(view); }; });
     if (!view.groups.length) {
-      list.querySelector('.gnone').textContent = `None of your sources has books in ${this.langsText()} yet. Add “Free Scanned Books” under Add sources, or change Languages.`;
+      list.querySelector('.gnone').textContent = `None of your sources has books in ${this.langsText()} yet. Add “Free Scanned Books” on Browse › Sources (tap +), or change Languages.`;
       list.querySelector('.gnone').classList.remove('hidden');
     }
     view.groups.forEach((g) => this.drawGroup(view, g));
