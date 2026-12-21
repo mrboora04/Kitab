@@ -1,7 +1,7 @@
 {
-  "versionCode": 64,
-  "versionName": "1.53",
-  "notes": "Original pages easy to find, downloads that wait and cancel properly",
+  "versionCode": 65,
+  "versionName": "1.54",
+  "notes": "Text only while scanning, printed page numbers, one selection menu, sources on one page",
   "apk": "https://raw.githubusercontent.com/mrboora04/Kitab/main/dist/Kitab.apk",
-  "sha256": "f1b3836bc3e1e5fdebf42b1b4821a4eb5179319b05fe94daf106f21ac36eb6ea"
+  "sha256": "2aba2de1c7fa17ff14072354a852791d9c06609e21bf9d997a2ed38d84b881cf"
 }
