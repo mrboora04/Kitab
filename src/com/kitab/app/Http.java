@@ -190,7 +190,10 @@ final class Http {
     }
 
     /** What a downloaded file really is, from its first bytes; then the server's labels. Throws a plain reason when it is not a book. */
-    static String bookType(File f, Result r) throws IOException {
+    static String bookType(File f, Result r) throws IOException { return bookType(f, r, false); }
+
+    /** chosen: a file the reader picked on the phone (an HTML or Markdown file is then a book, not an error page). */
+    static String bookType(File f, Result r, boolean chosen) throws IOException {
         byte[] head = new byte[512];
         int n = 0;
         try (InputStream in = new java.io.FileInputStream(f)) {
@@ -204,18 +207,25 @@ final class Http {
             if (start.contains("application/epub+zip") || start.contains("META-INF")) return ".epub";
             String label = extensionFor(r.contentType, r.url);
             if (".epub".equals(label) || ".epub".equals(fromDisposition(r.disposition))) return ".epub";
+            String inside = Formats.zipKind(f);                // a comic (pictures) or an FB2 book in a zip
+            if (inside != null) return inside;
             throw new IOException("The library sent a zip file, not a book Kitab can open");
         }
         String trimmed = start.replaceFirst("^(\u00ef\u00bb\u00bf)?\\s*", "").toLowerCase();
+        if (trimmed.startsWith("<?xml") && start.contains("<FictionBook")) return ".fb2";
+        if (chosen) {                                          // a page or a Markdown file you chose yourself
+            String own = Formats.ending(r.url);
+            if (own != null && Formats.isTextEnding(own)) return own;
+        }
         if (trimmed.startsWith("<!doctype html") || trimmed.startsWith("<html") || trimmed.startsWith("<head") || trimmed.startsWith("<!--")) {
             if (trimmed.contains("maintenance")) throw new IOException("The library is down for maintenance right now. Try again later");
             throw new IOException("The library sent a web page instead of the book. This book can't be downloaded from here");
         }
         String label = extensionFor(r.contentType, r.url);
         if (label == null) label = fromDisposition(r.disposition);
-        if (".txt".equals(label)) return label;
+        if (".txt".equals(label) || ".md".equals(label)) return label;
         if (label != null) throw new IOException("The file is damaged or is not really " + label.substring(1).toUpperCase());
-        throw new IOException("This file type is not supported (EPUB or PDF only)");
+        throw new IOException("This file type is not supported. Kitab opens PDF, EPUB, FB2, CBZ comics, HTML, Markdown and TXT");
     }
 
     static final String PG_MIRROR = "https://gutenberg.pglaf.org";
@@ -245,6 +255,9 @@ final class Http {
         if (x.contains(".epub")) return ".epub";
         if (x.contains(".pdf")) return ".pdf";
         if (x.contains(".txt")) return ".txt";
+        if (x.contains(".fb2.zip")) return ".fb2.zip";
+        if (x.contains(".fb2")) return ".fb2";
+        if (x.contains(".cbz")) return ".cbz";
         return null;
     }
 
@@ -259,6 +272,10 @@ final class Http {
         if (path.endsWith(".epub") || path.contains(".epub.")) return ".epub";
         if (path.endsWith(".pdf")) return ".pdf";
         if (path.endsWith(".txt") || t.startsWith("text/plain")) return ".txt";
+        String own = Formats.ending(path);
+        if (own != null && !own.equals(".html") && !own.equals(".htm") && !own.equals(".xhtml")) return own;   // a web page is not a download
+        String byType = Formats.fromMime(t);
+        if (byType != null && !byType.equals(".html") && !byType.equals(".xhtml") && !byType.equals(".txt")) return byType;
         return null;
     }
 }

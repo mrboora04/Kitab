@@ -856,7 +856,7 @@ body:not(.funky) .book .more::before { inset: -9px -7px; }
 
 /* Aa: Page and Text tabs */
 .set-tabs { margin: 0 0 4px; }
-body.is-online .set-tabs { display: none; }
+body.is-online .set-tabs, body.is-comic .set-tabs { display: none; }
 .more-set > summary { list-style: none; cursor: pointer; }
 .more-set > summary > .lbl { font-size: 14px; }
 body:not(.funky) .more-set > summary > .lbl { font-size: 15px; }
@@ -892,3 +892,9 @@ body.frame-on .text-preview { outline: 1px solid color-mix(in srgb, var(--fg) 25
 #btabShelves.slide-r, #btabSources.slide-r { animation: slideR .2s ease-out; }
 @keyframes slideL { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
 @keyframes slideR { from { transform: translateX(-40px); opacity: .3; } to { transform: none; opacity: 1; } }
+
+/* 1.55: comics keep their colours in the dark themes; FB2 details */
+body[data-theme="night"] .comic .so-page.loaded img, body[data-theme="dusk"] .comic .so-page.loaded img { filter: none; }
+.comic .so-page { background: transparent; box-shadow: none; }
+.tv .fb2-author { text-align: right; font-style: italic; }
+.tv img { max-width: 100%; height: auto; display: block; margin: .6em auto; }

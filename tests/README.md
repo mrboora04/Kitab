@@ -35,5 +35,6 @@ Screenshots go to `tests/shots/` (not kept in git).
 | v69 | Printed page numbers: "p. 106 (133 of 232)" from page labels or from the scanned numbers |
 | v70 | One menu over selected words (colours, Look up, Note, Copy, Share) |
 | v71 | Browse › Sources on one page: + to add, languages, swipe between Shelves and Sources |
+| v72 | More formats: FB2 (and in a zip), CBZ comics, HTML (made safe), Markdown |
 
 Add a test with each change, named after the next number, and keep `fixtures/` for saved pages from real sites.

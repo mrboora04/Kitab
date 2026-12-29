@@ -270,11 +270,10 @@ public class MainActivity extends Activity {
         name = name.replaceAll("[\\\\/:*?\"<>|]", "_");
         String type = getContentResolver().getType(uri);
         String lower = name.toLowerCase(Locale.ROOT);
-        if (!lower.endsWith(".pdf") && !lower.endsWith(".epub") && !lower.endsWith(".txt")) {
-            if ("application/pdf".equals(type)) name += ".pdf";
-            else if ("application/epub+zip".equals(type)) name += ".epub";
-            else if (type != null && type.startsWith("text/")) name += ".txt";
-            else throw new Exception("only PDF, EPUB and TXT files are supported");
+        if (!Formats.isBook(lower)) {
+            String ext = Formats.fromMime(type);
+            if (ext != null) name += ext;
+            else if (!lower.endsWith(".zip")) throw new Exception("this kind of file is not supported. Kitab opens PDF, EPUB, FB2, CBZ comics, HTML, Markdown and TXT");
         }
         File out = new File(booksDir, name);
         File part = new File(booksDir, name + ".part");
@@ -300,9 +299,10 @@ public class MainActivity extends Activity {
         label.contentType = type;
         label.url = "file:///" + name;     // the name's own extension counts as a label too
         String ext;
-        try { ext = Http.bookType(part, label); } catch (Exception bad) { part.delete(); throw bad; }
+        try { ext = Http.bookType(part, label, true); } catch (Exception bad) { part.delete(); throw bad; }
+        String had = Formats.ending(name);
         int dot = name.lastIndexOf('.');
-        String base = dot > 0 ? name.substring(0, dot) : name;
+        String base = had != null ? name.substring(0, name.length() - had.length()) : dot > 0 ? name.substring(0, dot) : name;
         out = new File(booksDir, base + ext);
         // the same file opened again opens the book you have; another file with the same name is kept beside it
         if (out.exists() && out.length() == part.length()) { part.delete(); return out.getName(); }
@@ -323,6 +323,13 @@ public class MainActivity extends Activity {
         MIME.put("pdf", "application/pdf");
         MIME.put("epub", "application/epub+zip");
         MIME.put("txt", "text/plain");
+        MIME.put("fb2", "application/xml");
+        MIME.put("zip", "application/zip");
+        MIME.put("cbz", "application/zip");
+        MIME.put("md", "text/plain");
+        MIME.put("markdown", "text/plain");
+        MIME.put("htm", "text/plain");          // a book that is a web page is read as text by the reader, never shown as a page
+        MIME.put("xhtml", "text/plain");
         MIME.put("bcmap", "application/octet-stream");
         MIME.put("pfb", "application/octet-stream");
         MIME.put("ttf", "font/ttf");
@@ -664,8 +671,7 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
-                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                        "application/pdf", "application/epub+zip", "text/plain", "application/octet-stream"});
+                i.putExtra(Intent.EXTRA_MIME_TYPES, Formats.mimes());
                 try {
                     startActivityForResult(i, PICK_BOOK);
                 } catch (ActivityNotFoundException e) {
@@ -681,7 +687,7 @@ public class MainActivity extends Activity {
             if (files != null) {
                 for (File f : files) {
                     String n = f.getName().toLowerCase(Locale.ROOT);
-                    if (!n.endsWith(".pdf") && !n.endsWith(".epub") && !n.endsWith(".txt")) continue;
+                    if (!Formats.isBook(n)) continue;
                     try {
                         arr.put(new JSONObject().put("name", f.getName()).put("size", f.length())
                                 .put("added", f.lastModified()));

@@ -47,7 +47,7 @@ Tap **Browse**, pick a source, or search all of them at once. A source opens str
 **Want more places to find books?** On the Browse screen, tap **Add sources**: tap the arrow next to a source (Free Scanned Books, Open Library, Wikisource, ...) or the starter pack, and it appears under **Your sources**. Sources are small, checked recipes, not programs: they only reach the websites they list, and only offer free, public books. Kitab hosts and stores no books, and never sends you out to a website: everything is read inside the app. The sources live in their own repository, [kitab-sources](https://github.com/mrboora04/kitab-sources), where every source is tried against the real sites each day; Kitab marks one that is not working right now.
 
 **2. Or bring your own.**
-Tap **+ Add** and pick any EPUB, PDF or TXT from your phone.
+Tap **+ Add** and pick a book from your phone: EPUB, PDF, FB2, CBZ comics, HTML, Markdown or TXT.
 
 **3. Just read.**
 Tap the edges to turn pages. Tap the middle for the menu. That's all.

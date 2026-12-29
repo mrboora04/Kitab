@@ -244,6 +244,16 @@ class TextReader {
     this.wrap.appendChild(this.tv);
     this.frame = makeFrame(stage, this.wrap);
     attachGestures(this.frame, app, () => this.paged);
+    this.tv.addEventListener('click', (e) => {   // a link inside the book (a note, the contents): go there
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const here = this.tv.querySelector('#' + CSS.escape(id));
+      const s = here ? Number(here.closest('.sec').dataset.s) : this.src.where ? this.src.where(id) : -1;
+      if (s >= 0) this.show(s, { anchor: id });
+    }, true);
     this.tv.addEventListener('click', (e) => {   // "Try again" on a page that could not be scanned
       const b = e.target.closest('[data-retry]');
       if (!b) return;
