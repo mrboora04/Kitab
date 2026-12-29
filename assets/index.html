@@ -38,7 +38,7 @@
     <div id="emptyState" class="empty hidden">
       <div class="empty-art">📖</div>
       <h2>No books yet</h2>
-      <p><b>Add</b> a PDF, EPUB or TXT from your phone, or find free books in <b>Browse</b>.</p>
+      <p><b>Add</b> a book from your phone (EPUB, PDF, FB2, CBZ comics, HTML, Markdown or TXT), or find free books in <b>Browse</b>.</p>
       <p><button class="btn primary" id="browseAddBtn">Browse free books</button></p>
     </div>
   </div>
@@ -142,9 +142,11 @@
       <h3>Privacy</h3>
       <div class="set-row"><label>Block screenshots of book pages</label><input type="checkbox" class="switch" data-setting="protect"></div>
       <p class="hint">No ads, no account, no tracking. Kitab doesn’t host or store any books: sources look them up on free libraries, and a book is downloaded straight from there. The internet is used only when you browse or search, and your books and notes never leave your phone.</p>
+      <button class="set-row" type="button" id="openPrivacy"><label>What Kitab sends, and to whom</label><span class="chev">›</span></button>
+      <button class="set-row" type="button" id="openCredits"><label>Credits and licences</label><span class="chev">›</span></button>
     </section>
 
-    <p class="fineprint center">Kitab 1.53 · <button class="linkish" id="checkUpdate">Check for updates</button></p>
+    <p class="fineprint center"><span id="appVersionName">Kitab</span> · <button class="linkish" id="checkUpdate">Check for updates</button></p>
   </div>
 
   <nav id="navbar">
@@ -340,6 +342,43 @@
   <div class="lk-head"><b id="lkTitle"></b><button id="lkClose" aria-label="Close">✕</button></div>
   <div id="lkBody" class="lk-body"></div>
 </div>
+<div id="infoSheet" class="lookup info hidden" role="dialog" aria-label="Information">
+  <div class="lk-head"><b id="infoTitle"></b><button id="infoClose" aria-label="Close">✕</button></div>
+  <div id="infoBody" class="lk-body"></div>
+</div>
+<template id="privacyText">
+  <p><b>No account, no ads, no analytics, no trackers, no crash reports.</b> The developer runs no server and receives nothing from Kitab.</p>
+  <h4>Stays on this phone</h4>
+  <p>Your books, reading positions, highlights, notes, history, sources and settings. Scanning a book into text (OCR) happens on the phone too: page pictures and their text are never uploaded. Kitab’s data is left out of Android’s cloud backups. Listening uses your phone’s own speech engine.</p>
+  <h4>Leaves this phone, only when you ask</h4>
+  <ul>
+    <li><b>Browsing, searching and downloading</b> go straight to the library you use (Project Gutenberg, Open Library, Internet Archive, Wikisource, a catalog you added…). It sees your search words and which book you download. Searching all sources sends your words to each of them.</li>
+    <li><b>Look up</b> sends only the selected word or name to Wiktionary and Wikipedia.</li>
+    <li><b>The list of sources</b> and its daily status come from GitHub (the kitab-sources repository).</li>
+    <li><b>Updates:</b> about every 6 hours Kitab reads a small file on GitHub, and downloads a new Kitab from GitHub only when you tap Update. The new app is checked against its published fingerprint, and Android asks you before installing.</li>
+  </ul>
+  <p>Like any app or browser, each of those websites can see your IP address and the time of the request. Kitab adds no account, ID or tracking token. Each site has its own privacy policy.</p>
+  <h4>Permissions</h4>
+  <p><b>Internet</b>, for the requests above, and <b>Install apps</b>, only to hand an update to Android’s installer. No location, contacts, camera, microphone or storage permission.</p>
+  <h4>Deleting your data</h4>
+  <p>Uninstalling Kitab, or clearing its storage in Android Settings, deletes everything it stored. There is no copy anywhere else. Export first (More › Your reading data) to keep your reading data.</p>
+  <p class="muted">The full text is PRIVACY.md in Kitab’s GitHub repository (mrboora04/Kitab).</p>
+</template>
+<template id="creditsText">
+  <p>Kitab is free and open source (Apache License 2.0). It stands on the work of these projects:</p>
+  <h4>Inside the app</h4>
+  <ul>
+    <li><b>PDF.js</b> (Mozilla), reads PDF books · Apache-2.0</li>
+    <li><b>epub.js</b> (FuturePress), reads EPUB books · BSD-2-Clause, with a small change by Kitab</li>
+    <li><b>JSZip</b>, opens EPUB, CBZ and zipped FB2 files · MIT</li>
+    <li><b>Tesseract.js</b> and <b>Tesseract</b>, scan pages into text on the phone · Apache-2.0</li>
+    <li><b>English text model</b> for Tesseract (tessdata) · Apache-2.0</li>
+    <li><b>SCOWL</b> English word list, helps the scanner · SCOWL licence</li>
+  </ul>
+  <h4>Books come from</h4>
+  <div id="creditSources"></div>
+  <p class="muted">Kitab doesn’t host or store any books. Each library’s books carry the licence it gives them; most are public domain or openly licensed. Licence files and checksums are in THIRD_PARTY.md in Kitab’s GitHub repository.</p>
+</template>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="lib/jszip.min.js"></script>
@@ -347,6 +386,7 @@
 <script src="lib/pdf.min.js"></script>
 <script src="js/ocr.js"></script>
 <script src="js/readers.js"></script>
+<script src="js/formats.js"></script>
 <script src="js/opds.js"></script>
 <script src="js/app.js"></script>
 <script src="js/sources.js"></script>

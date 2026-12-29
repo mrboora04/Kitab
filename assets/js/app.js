@@ -79,7 +79,7 @@ function busy(on, text, note) {
 }
 
 const extOf = (name) => (name.split('.').pop() || '').toLowerCase();
-const prettyName = (name) => name.replace(/\.(pdf|epub|txt)$/i, '').replace(/[_]+/g, ' ').trim();
+const prettyName = (name) => stripBookExt(name).replace(/[_]+/g, ' ').trim();
 function ago(t) {
   if (!t) return 'New';
   const m = (Date.now() - t) / 60000;
@@ -259,7 +259,7 @@ const App = {
     const m = b.meta;
     const [c1, c2] = hashColor(b.name);
     const pct = Math.round((m.progress || 0) * 100);
-    const gen = `<div class="gen"><span class="type">${extOf(b.name).toUpperCase()}</span><span>${esc(m.title || prettyName(b.name))}</span><span class="type">${esc(m.author || '')}</span></div>`;
+    const gen = `<div class="gen"><span class="type">${(bookFormat(b.name) || { label: extOf(b.name).toUpperCase() }).label}</span><span>${esc(m.title || prettyName(b.name))}</span><span class="type">${esc(m.author || '')}</span></div>`;
     const inner = m.cover ? `<img src="${esc(coverSrc(m.cover))}" alt="" onerror="this.closest('.cover').classList.remove('has-img');this.remove()">${gen}` : gen;
     const badge = this.state(b) === 'finished' ? '<span class="badge">✓</span>' : m.favorite ? '<span class="badge fav">★</span>' : '';
     return `<div class="cover ${m.cover ? 'has-img' : ''} ${badge ? 'badged' : ''}" style="--c1:${c1};--c2:${c2}">${inner}${badge}${pct && pct < 97 ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>`;
@@ -442,8 +442,9 @@ const App = {
     Native.setSecure && Native.setSecure(!!this.settings.protect);   // book pages are protected from screenshots
     this.name = name;
     this.meta = this.bookMeta(name);
-    const type = /^online:/.test(name) ? 'online' : extOf(name);
+    const type = /^online:/.test(name) ? 'online' : (bookFormat(name) || { kind: 'text' }).kind;
     document.body.classList.toggle('is-online', type === 'online');
+    document.body.classList.toggle('is-comic', type === 'comic');
     const url = 'books/' + encodeURIComponent(name);
     document.body.classList.toggle('is-pdf', type === 'pdf');
     document.body.classList.toggle('is-epub', type === 'epub');
@@ -479,9 +480,20 @@ const App = {
         if (this.reader.title && !this.meta.titleSet) this.meta.title = this.reader.title;
         if (this.reader.author && !this.meta.titleSet) this.meta.author = this.reader.author;
         if (!this.meta.cover) this.epubCover();
-      } else {
-        this.reader = new TextReader($('#stage'), this, await textSource(url));
+      } else if (type === 'comic') {
+        this.reader = new ComicReader($('#stage'), this, url);
         await this.reader.open(this.meta.loc);
+        if (this.reader.title && !this.meta.titleSet) this.meta.title = this.reader.title;
+        if (this.reader.author && !this.meta.titleSet) this.meta.author = this.reader.author;
+        if (!this.meta.cover) this.reader.picture(1).then((u) => this.thumb(u)).then((d) => { if (d && this.meta) { this.meta.cover = d; this.saveMeta(); } }).catch(() => {});
+      } else {
+        // TXT, FB2, HTML, Markdown: text that can be resized, like an EPUB
+        const src = await bookTextSource(url, type);
+        this.reader = new TextReader($('#stage'), this, src);
+        await this.reader.open(this.meta.loc);
+        if (src.title && !this.meta.titleSet) this.meta.title = src.title;
+        if (src.author && !this.meta.titleSet) this.meta.author = src.author;
+        if (src.cover && !this.meta.cover) this.thumb(src.cover).then((d) => { if (d && this.meta) { this.meta.cover = d; this.saveMeta(); } });
       }
     } catch (e) {
       if (this._openTok !== token) return;              // closed meanwhile: nothing to report
@@ -571,7 +583,7 @@ const App = {
     if (this.pdf) { this.pdf.destroy(); this.pdf = null; this.outline = null; }
     this.name = null;
     this.meta = null;
-    document.body.classList.remove('is-pdf', 'is-epub', 'is-online', 'pdf-reflow');
+    document.body.classList.remove('is-pdf', 'is-epub', 'is-online', 'is-comic', 'pdf-reflow');
     Native.setKeepScreenOn(false);
     Native.setFullscreen(false);
     Native.setBrightness(-1);
@@ -723,7 +735,7 @@ const App = {
 
   /** Aa has two tabs: Page (the same for every book) and Text (what this kind of book can change). */
   settingsTab(name) {
-    if (document.body.classList.contains('is-online')) name = 'page';   // a book read online is photos of pages: nothing in Text applies yet
+    if (document.body.classList.contains('is-online') || document.body.classList.contains('is-comic')) name = 'page';   // a book read online is photos of pages: nothing in Text applies yet
     $$('#settingsPanel [data-stab]').forEach((b) => { const on = b.dataset.stab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     $$('#settingsPanel [data-stab-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.stabPane !== name));
     $('#settingsPanel').scrollTop = 0;
@@ -1411,6 +1423,24 @@ const EyeCare = {
 
 document.addEventListener('DOMContentLoaded', () => { App.init(); EyeCare.start(); Updater.init(); });
 
+/* More › Privacy: what Kitab sends where, and the credits (libraries, and the book sources you have, from their own data). */
+const Info = {
+  show(title, tpl) {
+    $('#infoTitle').textContent = title;
+    const body = $('#infoBody');
+    body.innerHTML = '';
+    body.appendChild($('#' + tpl).content.cloneNode(true));
+    const list = body.querySelector('#creditSources');
+    if (list) {
+      const all = typeof Browse !== 'undefined' ? Browse.all() : [];
+      list.innerHTML = '<ul>' + all.map((s) => `<li><b>${esc(s.name)}</b>${(s.def && s.def.license) ? ' · ' + esc(String(s.def.license).slice(0, 160)) : s.blurb ? ' · ' + esc(String(s.blurb).slice(0, 80)) : ''}</li>`).join('') + '</ul>';
+    }
+    $('#infoSheet').classList.remove('hidden');
+    $('#infoClose').onclick = () => $('#infoSheet').classList.add('hidden');
+    body.scrollTop = 0;
+  },
+};
+
 /* Updates: a small file on GitHub says which Kitab is newest. When it is newer than this one, an Update
    button appears; tapping it downloads the new app, checks it, and Android asks "Install this update?". */
 const Updater = {
@@ -1422,6 +1452,10 @@ const Updater = {
   current() { try { return Number(window.Android && Android.appVersion && Android.appVersion()) || 0; } catch (e) { return 0; } },
 
   init() {
+    // the version this phone runs, from the app itself (nothing to keep in step by hand)
+    try { const v = window.Android && Android.appVersionName && Android.appVersionName(); if (v) $('#appVersionName').textContent = 'Kitab ' + v; } catch (e) { /* older app */ }
+    $('#openPrivacy').onclick = () => Info.show('What Kitab sends, and to whom', 'privacyText');
+    $('#openCredits').onclick = () => Info.show('Credits and licences', 'creditsText');
     const b = $('#checkUpdate');
     if (b) b.onclick = () => this.check(true);
     App.onUpdate = (pct) => this.progress(pct);

@@ -1,6 +1,6 @@
 # Kitab Privacy
 
-Last updated: December 11, 2026. Applies to Kitab 1.51.
+Last updated: December 29, 2026. Applies to Kitab 1.55. A short version of this page is in the app, under More › Privacy › What Kitab sends, and to whom.
 
 Kitab is built so your reading stays yours. This page says plainly what
 stays on your phone, what leaves it, and who can see what leaves.

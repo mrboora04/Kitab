@@ -25,7 +25,16 @@ jobs:
         with:
           fetch-depth: 50
 
+      - name: Is this a new version?
+        id: version
+        # an edit of AndroidManifest.xml that keeps the same versionCode (a new file type, say) publishes nothing
+        run: |
+          now=$(grep -o 'android:versionCode="[0-9]*"' AndroidManifest.xml | grep -o '[0-9]*')
+          had=$(python3 -c "import json;print(json.load(open('update.json'))['versionCode'])")
+          if [ "$now" != "$had" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "new=true" >> "$GITHUB_OUTPUT"; else echo "versionCode $now is already published"; fi
+
       - name: Signing key from the repository secrets
+        if: steps.version.outputs.new == 'true'
         env:
           KEY_B64: ${{ secrets.KITAB_KEYSTORE_B64 }}
         run: |
@@ -37,6 +46,7 @@ jobs:
           printf '%s' "$KEY_B64" | base64 -d > .tools/release.p12
 
       - name: Build and sign
+        if: steps.version.outputs.new == 'true'
         env:
           STOREPASS: ${{ secrets.KITAB_STOREPASS }}
         run: |
@@ -45,13 +55,15 @@ jobs:
           keytool -printcert -jarfile dist/Kitab.apk | grep -m1 SHA256
 
       - name: Write update.json
+        if: steps.version.outputs.new == 'true'
         run: python3 tools/write_update.py "$(git log -1 --pretty=%s -- AndroidManifest.xml)"   # notes from the version bump, not a later commit
 
       - name: Remove the key from the build machine
-        if: always()
+        if: always() && steps.version.outputs.new == 'true'
         run: rm -f .tools/release.p12
 
       - name: Commit the new app
+        if: steps.version.outputs.new == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

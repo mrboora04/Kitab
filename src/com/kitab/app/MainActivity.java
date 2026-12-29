@@ -56,6 +56,8 @@ public class MainActivity extends Activity {
     File booksDir;
     File coversDir;
     final java.util.concurrent.ConcurrentHashMap<String, Http.Cancel> downloads = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Catalog requests still running, by id, so a page that stopped waiting can stop them (cancelHttp). */
+    final java.util.concurrent.ConcurrentHashMap<String, Http.Cancel> gets = new java.util.concurrent.ConcurrentHashMap<>();
     File coverCache;                          // covers of books in Browse, kept so they show at once (and offline) next time
     static final long COVER_CACHE_MAX = 150L << 20, COVER_CACHE_KEEP = 120L << 20;
     final java.util.concurrent.ConcurrentHashMap<String, Object> coverLocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -270,11 +272,10 @@ public class MainActivity extends Activity {
         name = name.replaceAll("[\\\\/:*?\"<>|]", "_");
         String type = getContentResolver().getType(uri);
         String lower = name.toLowerCase(Locale.ROOT);
-        if (!lower.endsWith(".pdf") && !lower.endsWith(".epub") && !lower.endsWith(".txt")) {
-            if ("application/pdf".equals(type)) name += ".pdf";
-            else if ("application/epub+zip".equals(type)) name += ".epub";
-            else if (type != null && type.startsWith("text/")) name += ".txt";
-            else throw new Exception("only PDF, EPUB and TXT files are supported");
+        if (!Formats.isBook(lower)) {
+            String ext = Formats.fromMime(type);
+            if (ext != null) name += ext;
+            else if (!lower.endsWith(".zip")) throw new Exception("this kind of file is not supported. Kitab opens PDF, EPUB, FB2, CBZ comics, HTML, Markdown and TXT");
         }
         File out = new File(booksDir, name);
         File part = new File(booksDir, name + ".part");
@@ -300,9 +301,10 @@ public class MainActivity extends Activity {
         label.contentType = type;
         label.url = "file:///" + name;     // the name's own extension counts as a label too
         String ext;
-        try { ext = Http.bookType(part, label); } catch (Exception bad) { part.delete(); throw bad; }
+        try { ext = Http.bookType(part, label, true); } catch (Exception bad) { part.delete(); throw bad; }
+        String had = Formats.ending(name);
         int dot = name.lastIndexOf('.');
-        String base = dot > 0 ? name.substring(0, dot) : name;
+        String base = had != null ? name.substring(0, name.length() - had.length()) : dot > 0 ? name.substring(0, dot) : name;
         out = new File(booksDir, base + ext);
         // the same file opened again opens the book you have; another file with the same name is kept beside it
         if (out.exists() && out.length() == part.length()) { part.delete(); return out.getName(); }
@@ -323,6 +325,13 @@ public class MainActivity extends Activity {
         MIME.put("pdf", "application/pdf");
         MIME.put("epub", "application/epub+zip");
         MIME.put("txt", "text/plain");
+        MIME.put("fb2", "application/xml");
+        MIME.put("zip", "application/zip");
+        MIME.put("cbz", "application/zip");
+        MIME.put("md", "text/plain");
+        MIME.put("markdown", "text/plain");
+        MIME.put("htm", "text/plain");          // a book that is a web page is read as text by the reader, never shown as a page
+        MIME.put("xhtml", "text/plain");
         MIME.put("bcmap", "application/octet-stream");
         MIME.put("pfb", "application/octet-stream");
         MIME.put("ttf", "font/ttf");
@@ -664,8 +673,7 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
-                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                        "application/pdf", "application/epub+zip", "text/plain", "application/octet-stream"});
+                i.putExtra(Intent.EXTRA_MIME_TYPES, Formats.mimes());
                 try {
                     startActivityForResult(i, PICK_BOOK);
                 } catch (ActivityNotFoundException e) {
@@ -681,7 +689,7 @@ public class MainActivity extends Activity {
             if (files != null) {
                 for (File f : files) {
                     String n = f.getName().toLowerCase(Locale.ROOT);
-                    if (!n.endsWith(".pdf") && !n.endsWith(".epub") && !n.endsWith(".txt")) continue;
+                    if (!Formats.isBook(n)) continue;
                     try {
                         arr.put(new JSONObject().put("name", f.getName()).put("size", f.length())
                                 .put("added", f.lastModified()));
@@ -707,19 +715,31 @@ public class MainActivity extends Activity {
         /** GET a catalog page. The answer arrives as App.onHttp({id, status, url, type, body, error}). */
         @JavascriptInterface
         public void httpGet(final String id, final String url, final String auth) {
+            final Http.Cancel cancel = new Http.Cancel();
+            if (id != null) gets.put(id, cancel);
             new Thread(new Runnable() { public void run() {
                 JSONObject out = new JSONObject();
                 try {
                     out.put("id", id);
-                    Http.Result r = Http.get(url, 6 << 20, auth);
+                    Http.Result r = Http.get(url, 6 << 20, auth, cancel);
                     out.put("status", r.status).put("url", r.url).put("type", r.contentType == null ? "" : r.contentType)
                             .put("body", new String(r.body, "UTF-8"));
                 } catch (Exception e) {
                     try { out.put("status", 0).put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
                 }
+                if (id != null) gets.remove(id);
+                if (cancel.cancelled) return;            // the page stopped waiting: nobody to tell
                 final String json = out.toString();
                 runOnUiThread(new Runnable() { public void run() { js("window.App && App.onHttp(" + json + ")"); }});
             }}).start();
+        }
+
+        /** Stops a catalog request the page no longer waits for (it timed out), so it does not keep the network busy. */
+        @JavascriptInterface
+        public void cancelHttp(String id) {
+            if (id == null) return;
+            Http.Cancel c = gets.remove(id);
+            if (c != null) c.cancel();
         }
 
         /** True: PDF pages can be drawn by Android (served at /render/<book>?p=<page>&w=<pixels>). */
@@ -734,6 +754,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int appVersion() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+        }
+
+        /** "1.55": the version name from AndroidManifest.xml, shown at the foot of More. */
+        @JavascriptInterface
+        public String appVersionName() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
         }
 
         /** Downloads a newer Kitab, checks it, and opens Android's own "Install this update?" screen.

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.kitab.app"
-    android:versionCode="65"
-    android:versionName="1.54">
+    android:versionCode="66"
+    android:versionName="1.55">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -33,6 +33,12 @@
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/epub+zip" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="application/x-fictionbook+xml" />
+                <data android:mimeType="application/x-fb2" />
+                <data android:mimeType="application/vnd.comicbook+zip" />
+                <data android:mimeType="application/x-cbz" />
             </intent-filter>
         </activity>
     </application>
