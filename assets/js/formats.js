@@ -390,7 +390,8 @@ class ComicReader {
     this.wrap = document.createElement('div');
     this.wrap.className = 'scan-online comic';
     stage.appendChild(this.wrap);
-    attachGestures(this.wrap, app, () => this.paged);
+    this.pz = new PictureZoom(this.wrap, () => (this.paged ? this.wrap.querySelector('.so-page') : null));
+    attachGestures(this.wrap, app, () => this.paged && !this.pz.zoomed, { zoomed: () => this.pz.zoomed, dbl: (x, y) => this.pz.toggle(x, y) });
     this.wrap.addEventListener('scroll', () => this.onScroll(), { passive: true });
     this._resize = () => this.show();
     window.addEventListener('resize', this._resize);

@@ -898,3 +898,11 @@ body[data-theme="night"] .comic .so-page.loaded img, body[data-theme="dusk"] .co
 .comic .so-page { background: transparent; box-shadow: none; }
 .tv .fb2-author { text-align: right; font-style: italic; }
 .tv img { max-width: 100%; height: auto; display: block; margin: .6em auto; }
+
+/* 1.55: More › Privacy sheets */
+.lookup.info { max-height: 86vh; }
+.lookup.info ul { padding-left: 20px; margin: 4px 0; }
+.lookup.info li { margin: 4px 0; }
+#pane-more .more-card button.set-row { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+.so-page.pz-on { z-index: 2; transition: none; }
+.scan-online .so-page { transform-origin: 50% 50%; will-change: auto; }

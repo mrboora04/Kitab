@@ -56,6 +56,8 @@ public class MainActivity extends Activity {
     File booksDir;
     File coversDir;
     final java.util.concurrent.ConcurrentHashMap<String, Http.Cancel> downloads = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Catalog requests still running, by id, so a page that stopped waiting can stop them (cancelHttp). */
+    final java.util.concurrent.ConcurrentHashMap<String, Http.Cancel> gets = new java.util.concurrent.ConcurrentHashMap<>();
     File coverCache;                          // covers of books in Browse, kept so they show at once (and offline) next time
     static final long COVER_CACHE_MAX = 150L << 20, COVER_CACHE_KEEP = 120L << 20;
     final java.util.concurrent.ConcurrentHashMap<String, Object> coverLocks = new java.util.concurrent.ConcurrentHashMap<>();
@@ -713,19 +715,31 @@ public class MainActivity extends Activity {
         /** GET a catalog page. The answer arrives as App.onHttp({id, status, url, type, body, error}). */
         @JavascriptInterface
         public void httpGet(final String id, final String url, final String auth) {
+            final Http.Cancel cancel = new Http.Cancel();
+            if (id != null) gets.put(id, cancel);
             new Thread(new Runnable() { public void run() {
                 JSONObject out = new JSONObject();
                 try {
                     out.put("id", id);
-                    Http.Result r = Http.get(url, 6 << 20, auth);
+                    Http.Result r = Http.get(url, 6 << 20, auth, cancel);
                     out.put("status", r.status).put("url", r.url).put("type", r.contentType == null ? "" : r.contentType)
                             .put("body", new String(r.body, "UTF-8"));
                 } catch (Exception e) {
                     try { out.put("status", 0).put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
                 }
+                if (id != null) gets.remove(id);
+                if (cancel.cancelled) return;            // the page stopped waiting: nobody to tell
                 final String json = out.toString();
                 runOnUiThread(new Runnable() { public void run() { js("window.App && App.onHttp(" + json + ")"); }});
             }}).start();
+        }
+
+        /** Stops a catalog request the page no longer waits for (it timed out), so it does not keep the network busy. */
+        @JavascriptInterface
+        public void cancelHttp(String id) {
+            if (id == null) return;
+            Http.Cancel c = gets.remove(id);
+            if (c != null) c.cancel();
         }
 
         /** True: PDF pages can be drawn by Android (served at /render/<book>?p=<page>&w=<pixels>). */
@@ -740,6 +754,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int appVersion() {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+        }
+
+        /** "1.55": the version name from AndroidManifest.xml, shown at the foot of More. */
+        @JavascriptInterface
+        public String appVersionName() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
         }
 
         /** Downloads a newer Kitab, checks it, and opens Android's own "Install this update?" screen.

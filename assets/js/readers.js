@@ -208,21 +208,129 @@ function makeFrame(stage, inner) {
 }
 
 /** Horizontal swipes turn pages; taps go to app.onTap. */
-function attachGestures(el, app, canSwipe) {
-  let sx = 0, sy = 0, st = 0;
+function attachGestures(el, app, canSwipe, opt) {
+  opt = opt || {};
+  let sx = 0, sy = 0, st = 0, multi = false;
   el.addEventListener('touchstart', (e) => {
-    const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+    if (e.touches.length > 1) multi = true;
+    else { multi = false; const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }
   }, { passive: true });
   el.addEventListener('touchend', (e) => {
+    if (multi) return;                                // the end of a pinch is not a swipe
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (canSwipe() && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - st < 800) {
       app.onSwipe(dx < 0 ? 1 : -1);
     }
   }, { passive: true });
+  // with a double tap (zoom), a single tap waits a moment to be sure it is not the first of two
+  let last = null, timer = 0;
   el.addEventListener('click', (e) => {
     if ((hasSelection() && !app.hlMode) || e.target.closest('a, button, input')) return;
-    app.onTap(e.clientX / window.innerWidth, e);
+    // zoomed in, a tap near an edge must not turn the page under you: it shows or hides the bars
+    const tap = () => app.onTap(opt.zoomed && opt.zoomed() ? 0.5 : e.clientX / window.innerWidth, e);
+    if (!opt.dbl) return tap();
+    if (last && Date.now() - last.at < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) {
+      clearTimeout(timer); last = null;
+      return opt.dbl(e.clientX, e.clientY);
+    }
+    last = { at: Date.now(), x: e.clientX, y: e.clientY };
+    clearTimeout(timer);
+    timer = setTimeout(() => { last = null; tap(); }, 260);
   });
+}
+
+/* Zoom for pages that are pictures (scanned pages read online, comics): pinch to zoom, drag to move around,
+ * double-tap to zoom in on a spot and again to fit. Only the page zooms, never the app. A new page starts fitted.
+ * page(): the page element on screen now (or null where zoom does not apply, such as the Scroll layout). */
+class PictureZoom {
+  constructor(el, page) {
+    this.el = el;
+    this.page = page;
+    this.s = 1; this.x = 0; this.y = 0; this.on = null;
+    let pinch = null, pan = null;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const mid = (t) => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+    el.addEventListener('touchstart', (e) => {
+      const p = this.current();
+      if (!p) return;
+      if (e.touches.length === 2) { pinch = { d: dist(e.touches), s: this.s, x: this.x, y: this.y, m: mid(e.touches) }; pan = null; }
+      else if (e.touches.length === 1 && this.s > 1) pan = { cx: e.touches[0].clientX, cy: e.touches[0].clientY, x: this.x, y: this.y };
+    }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+      if (pinch && e.touches.length === 2) {
+        e.preventDefault();
+        const m = mid(e.touches), k = clamp(pinch.s * dist(e.touches) / pinch.d, 1, 5) / pinch.s;
+        const r = this.el.getBoundingClientRect(), ox = pinch.m.x - r.left - r.width / 2, oy = pinch.m.y - r.top - r.height / 2;
+        // the spot under the fingers stays under them while they spread
+        this.set(pinch.s * k, ox - (ox - pinch.x) * k + (m.x - pinch.m.x), oy - (oy - pinch.y) * k + (m.y - pinch.m.y));
+      } else if (pan && e.touches.length === 1) {
+        e.preventDefault();
+        this.set(this.s, pan.x + e.touches[0].clientX - pan.cx, pan.y + e.touches[0].clientY - pan.cy);
+      }
+    }, { passive: false });
+    el.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinch = null;
+      if (!e.touches.length) { pan = null; if (this.s < 1.05) this.set(1, 0, 0); }
+    }, { passive: true });
+  }
+
+  /** The page now on screen; a different page than last time starts fitted. */
+  current() {
+    const p = this.page();
+    if (p !== this.on) { this.on = p; this.s = 1; this.x = 0; this.y = 0; }
+    return p;
+  }
+
+  get zoomed() { return !!this.current() && this.s > 1; }
+
+  set(s, x, y) {
+    const p = this.current();
+    if (!p) return;
+    this.s = clamp(s, 1, 5);
+    // keep the page covering the screen: it cannot be pushed off further than its own overflow
+    const w = p.offsetWidth * (this.s - 1) / 2 + Math.max(0, (p.offsetWidth * this.s - this.el.clientWidth) / 2 - p.offsetWidth * (this.s - 1) / 2);
+    const h = p.offsetHeight * (this.s - 1) / 2 + Math.max(0, (p.offsetHeight * this.s - this.el.clientHeight) / 2 - p.offsetHeight * (this.s - 1) / 2);
+    this.x = this.s > 1 ? clamp(x, -w, w) : 0;
+    this.y = this.s > 1 ? clamp(y, -h, h) : 0;
+    p.style.transform = this.s > 1 ? `translate(${this.x}px, ${this.y}px) scale(${this.s})` : '';
+    p.classList.toggle('pz-on', this.s > 1);
+  }
+
+  /** Double tap: zoom in on that spot, or back to fit. */
+  toggle(cx, cy) {
+    if (!this.current()) return;
+    if (this.s > 1) return this.set(1, 0, 0);
+    const r = this.el.getBoundingClientRect(), k = 2.5;
+    const ox = cx - r.left - r.width / 2, oy = cy - r.top - r.height / 2;
+    this.set(k, -ox * (k - 1), -oy * (k - 1));
+  }
+}
+
+/* Pinch on a PDF: the pages stretch under the fingers, and when the fingers lift the page is drawn again at that
+ * size, so the text stays sharp. commit(factor) does the drawing. */
+function attachPdfPinch(el, commit) {
+  let pinch = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      const r = el.getBoundingClientRect();
+      pinch = { d: dist(e.touches), k: 1 };
+      el.style.transformOrigin = `${(e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left}px ${(e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top}px`;
+    }
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    pinch.k = dist(e.touches) / pinch.d;
+    el.style.transform = `scale(${pinch.k})`;
+  }, { passive: false });
+  el.addEventListener('touchend', (e) => {
+    if (!pinch || e.touches.length >= 2) return;
+    const k = pinch.k;
+    pinch = null;
+    el.style.transform = '';
+    if (Math.abs(k - 1) > 0.08) commit(k);
+  }, { passive: true });
 }
 
 /* ======================================================================
@@ -1109,7 +1217,8 @@ class PdfPageReader {
     this.crops = new Map();
     this.wrap = document.createElement('div');
     stage.appendChild(this.wrap);
-    attachGestures(this.wrap, app, () => this.paged && this.zoom <= 1);
+    attachGestures(this.wrap, app, () => this.paged && this.zoom <= 1, { zoomed: () => this.zoom > 1, dbl: () => this.zoomTo(this.zoom > 1 ? 1 : 2) });
+    attachPdfPinch(this.wrap, (k) => this.zoomTo(this.zoom * k));
     this.wrap.addEventListener('scroll', () => {
       if (this.paged) return;
       clearTimeout(this._st);
@@ -1566,6 +1675,13 @@ class PdfPageReader {
     this.build();
   }
 
+  /** A pinch or a double tap: the new size, and the Aa label follows. */
+  zoomTo(z) {
+    const before = this.zoom;
+    this.setZoom(z);
+    if (this.zoom !== before) { const l = document.getElementById('zoomLabel'); if (l) l.textContent = Math.round(this.zoom * 100) + '%'; this.app.onRelocated && this.app.onRelocated(); }
+  }
+
   relayout() { this.crops.clear(); this.build(); }
   apply() { this.relayout(); }
 
@@ -1890,7 +2006,8 @@ class ScanOnlineReader {
     this.wrap = document.createElement('div');
     this.wrap.className = 'scan-online';
     stage.appendChild(this.wrap);
-    attachGestures(this.wrap, app, () => this.paged);
+    this.pz = new PictureZoom(this.wrap, () => (this.paged ? this.wrap.querySelector('.so-page') : null));
+    attachGestures(this.wrap, app, () => this.paged && !this.pz.zoomed, { zoomed: () => this.pz.zoomed, dbl: (x, y) => this.pz.toggle(x, y) });
     this.wrap.addEventListener('scroll', () => this.onScroll(), { passive: true });
     this._resize = () => this.relayout();
     window.addEventListener('resize', this._resize);

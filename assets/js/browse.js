@@ -498,6 +498,7 @@ const Browse = {
     const draw = () => {
       const parts = got.filter((x) => x && x.entries.length);
       if (!parts.length) return;
+      parts.forEach((p) => { p.entries = p.entries.filter((e) => this.tagFits(sh, e)); });
       const seen = new Set();
       // covers first within each source, then one from each source in turn
       let entries = this.coversFirst(this.interleave(parts.map((p) => this.coversFirst(p.entries)), seen));
@@ -515,6 +516,21 @@ const Browse = {
     await Promise.all(use.map((p, i) => this.shelfPart(p, sh.lang || this.lang).catch(() => null).then((part) => { got[i] = part; left--; draw(); })));
     clearTimeout(timer);
     if (!got.some((x) => x && x.entries.length) && !row.querySelector('[data-book]')) el.remove();   // nothing to show: no shelf
+  },
+
+  /** A shelf's tag rules, from shelves.json: "tags": { "avoid": ["fiction"], "need": ["juvenile"] }. A book whose
+   *  tags hold a word to avoid leaves the shelf; with "need", a book stays only if a tag holds one of those words.
+   *  A book with no tags at all stays (nothing to judge it by). Words match whole words, in any case. */
+  tagFits(sh, e) {
+    const rule = sh && sh.tags;
+    const tags = e && e.tags;
+    if (!rule || !tags || !tags.length) return true;
+    const words = (list) => (Array.isArray(list) ? list : []).map((w) => String(w).toLowerCase().trim()).filter(Boolean);
+    const text = ' ' + tags.join(' | ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+    const has = (w) => text.includes(' ' + w.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ');
+    if (words(rule.avoid).some(has)) return false;
+    const need = words(rule.need);
+    return !need.length || need.some(has);
   },
 
   /** Puts a shelf's books on screen (unless you are already looking along it). */
@@ -537,7 +553,7 @@ const Browse = {
         p.next = got.length ? f.next || null : null;
         return got;
       }).catch(() => { p.next = null; return []; }))).then((lists) => {
-        const more = this.interleave(lists, hit.seen);
+        const more = this.interleave(lists.map((l) => l.filter((e) => this.tagFits(sh, e))), hit.seen);
         hit.entries = hit.entries.concat(more);
         this.appendToShelf(row, hit, more);
       }).finally(() => { row._busy = false; });

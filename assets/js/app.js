@@ -1423,6 +1423,24 @@ const EyeCare = {
 
 document.addEventListener('DOMContentLoaded', () => { App.init(); EyeCare.start(); Updater.init(); });
 
+/* More › Privacy: what Kitab sends where, and the credits (libraries, and the book sources you have, from their own data). */
+const Info = {
+  show(title, tpl) {
+    $('#infoTitle').textContent = title;
+    const body = $('#infoBody');
+    body.innerHTML = '';
+    body.appendChild($('#' + tpl).content.cloneNode(true));
+    const list = body.querySelector('#creditSources');
+    if (list) {
+      const all = typeof Browse !== 'undefined' ? Browse.all() : [];
+      list.innerHTML = '<ul>' + all.map((s) => `<li><b>${esc(s.name)}</b>${(s.def && s.def.license) ? ' · ' + esc(String(s.def.license).slice(0, 160)) : s.blurb ? ' · ' + esc(String(s.blurb).slice(0, 80)) : ''}</li>`).join('') + '</ul>';
+    }
+    $('#infoSheet').classList.remove('hidden');
+    $('#infoClose').onclick = () => $('#infoSheet').classList.add('hidden');
+    body.scrollTop = 0;
+  },
+};
+
 /* Updates: a small file on GitHub says which Kitab is newest. When it is newer than this one, an Update
    button appears; tapping it downloads the new app, checks it, and Android asks "Install this update?". */
 const Updater = {
@@ -1434,6 +1452,10 @@ const Updater = {
   current() { try { return Number(window.Android && Android.appVersion && Android.appVersion()) || 0; } catch (e) { return 0; } },
 
   init() {
+    // the version this phone runs, from the app itself (nothing to keep in step by hand)
+    try { const v = window.Android && Android.appVersionName && Android.appVersionName(); if (v) $('#appVersionName').textContent = 'Kitab ' + v; } catch (e) { /* older app */ }
+    $('#openPrivacy').onclick = () => Info.show('What Kitab sends, and to whom', 'privacyText');
+    $('#openCredits').onclick = () => Info.show('Credits and licences', 'creditsText');
     const b = $('#checkUpdate');
     if (b) b.onclick = () => this.check(true);
     App.onUpdate = (pct) => this.progress(pct);

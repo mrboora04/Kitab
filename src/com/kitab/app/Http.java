@@ -88,7 +88,13 @@ final class Http {
     }
 
     static Result get(String address, int maxBytes, String auth) throws IOException {
-        HttpURLConnection c = open(address, auth);
+        return get(address, maxBytes, auth, null);
+    }
+
+    /** cancel: lets the page stop the request when it has given up waiting (the connection is closed at once). */
+    static Result get(String address, int maxBytes, String auth, Cancel cancel) throws IOException {
+        HttpURLConnection c = open(address, auth, 30000, cancel);
+        if (cancel != null) cancel.conn = c;
         try {
             Result r = new Result();
             r.status = c.getResponseCode();

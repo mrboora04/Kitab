@@ -36,5 +36,6 @@ Screenshots go to `tests/shots/` (not kept in git).
 | v70 | One menu over selected words (colours, Look up, Note, Copy, Share) |
 | v71 | Browse › Sources on one page: + to add, languages, swipe between Shelves and Sources |
 | v72 | More formats: FB2 (and in a zip), CBZ comics, HTML (made safe), Markdown |
+| v73 | Pinch and double-tap zoom (PDF, comics, scans), More › Privacy and Credits, shelf tag rules |
 
 Add a test with each change, named after the next number, and keep `fixtures/` for saved pages from real sites.
