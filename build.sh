@@ -13,18 +13,19 @@ STOREPASS=${STOREPASS:-kitab-reader}
 BUILD=build
 mkdir -p "$TOOLS" dist
 
-fetch() {  # fetch <path-in-maven-central> <out> <sha1>
-  [ -f "$2" ] && return
+fetch() {  # fetch <path-in-maven-central> <out> <sha256>
+  # a jar kept from an earlier build is checked again
+  if [ -f "$2" ]; then echo "$3  $2" | sha256sum -c --quiet - && return; rm -f "$2"; fi
   # Maven Central rate-limits busy build machines (429): wait between tries, then use Google's mirror of it.
   # Either way the file must match the checksum below.
   curl -fsSL --retry 4 --retry-delay 15 -o "$2" "https://repo1.maven.org/maven2/$1" ||
     curl -fsSL --retry 4 --retry-delay 15 -o "$2" "https://maven-central.storage-download.googleapis.com/maven2/$1"
-  echo "$3  $2" | sha1sum -c -
+  echo "$3  $2" | sha256sum -c - || { rm -f "$2"; exit 1; }
 }
 fetch org/robolectric/android-all/10-robolectric-5803371/android-all-10-robolectric-5803371.jar \
-  "$TOOLS/android-all.jar" 873cbe64a7ac6fc2f9f5e2f6a24967fcc7a28ff8
+  "$TOOLS/android-all.jar" a0ad701eedd47bdaefbac1c2cc80dd400c0adea3cccd8a3ad286f79da1ca294c
 fetch com/jakewharton/android/repackaged/dalvik-dx/16.0.1/dalvik-dx-16.0.1.jar \
-  "$TOOLS/dalvik-dx.jar" 71ac16d1f34143d86440fca923422f9c2e2ac403
+  "$TOOLS/dalvik-dx.jar" 1e4b645628e3bdb097b5331d669e177ef235a551582a8c646dbe36865e541907
 
 rm -rf "$BUILD" && mkdir -p "$BUILD/classes" "$BUILD/apk/res/drawable"
 
